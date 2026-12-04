@@ -68,6 +68,7 @@
   .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
   .legend .line{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
   .leaflet-control-attribution{display:none!important}
+  .legend.driver .legend-ped{display:none}
   .map-shell{position:relative}
   .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px 14px}
   @media (max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}}
@@ -241,11 +242,11 @@
           <div><span class="line" style="background:var(--red)"></span>высокий риск</div>
           <div><span class="line" style="background:var(--yellow)"></span>средний риск</div>
           <div><span class="line" style="background:var(--green)"></span>низкий / обработано</div>
-          <div style="margin-top:6px"><b>Крыши</b></div>
-          <div><i style="background:#dbe9ff"></i>снег (ярче — больше)</div>
-          <div><i style="background:var(--yellow)"></i>возможен сход</div>
-          <div style="margin-top:6px"><b>Пешеходные пути</b></div>
-          <div><span class="line" style="background:var(--red)"></span>лёд: лестницы, мосты</div>
+          <div class="legend-roofs" style="margin-top:6px"><b>Крыши</b></div>
+          <div class="legend-roofs"><i style="background:#dbe9ff"></i>снег (ярче — больше)</div>
+          <div class="legend-roofs"><i style="background:var(--yellow)"></i>возможен сход</div>
+          <div class="legend-ped" style="margin-top:6px"><b>Пешеходные пути</b></div>
+          <div class="legend-ped"><span class="line" style="background:var(--red)"></span>лёд: лестницы, мосты</div>
           </div>
         </div>
       </div>
@@ -739,14 +740,15 @@ document.getElementById('lyrPed').onchange = e => {
   if (!pedGroup) return;
   e.target.checked ? pedGroup.addTo(map) : map.removeLayer(pedGroup);
 };
-// Пешеходу — крыши (снег и сход) и пешеходные пути; водителю — только дороги.
+// Пешеходу — крыши и пешеходные пути; водителю — дороги и крыши (чтобы не парковаться под сходом снега).
 function setRoleLayers(r){
   const ped = r !== 'driver';
   document.getElementById('lyrStreets').checked = true;
-  document.getElementById('lyrRoofs').checked = ped;
+  document.getElementById('lyrRoofs').checked = true;
   document.getElementById('lyrPed').checked = ped;
+  document.getElementById('legend').classList.toggle('driver', !ped);
   streetLayers.forEach(l => { if (!map.hasLayer(l)) l.addTo(map); });
-  if (roofGroup) ped ? roofGroup.addTo(map) : map.removeLayer(roofGroup);
+  if (roofGroup && !map.hasLayer(roofGroup)) roofGroup.addTo(map);
   if (pedGroup) ped ? pedGroup.addTo(map) : map.removeLayer(pedGroup);
 }
 document.querySelectorAll('#roleSeg button').forEach(b=>b.onclick=()=>{
