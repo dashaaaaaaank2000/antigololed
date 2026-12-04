@@ -738,9 +738,20 @@ document.getElementById('lyrPed').onchange = e => {
   if (!pedGroup) return;
   e.target.checked ? pedGroup.addTo(map) : map.removeLayer(pedGroup);
 };
+// Пешеходу — крыши (снег и сход) и пешеходные пути; водителю — только дороги.
+function setRoleLayers(r){
+  const ped = r !== 'driver';
+  document.getElementById('lyrStreets').checked = true;
+  document.getElementById('lyrRoofs').checked = ped;
+  document.getElementById('lyrPed').checked = ped;
+  streetLayers.forEach(l => { if (!map.hasLayer(l)) l.addTo(map); });
+  if (roofGroup) ped ? roofGroup.addTo(map) : map.removeLayer(roofGroup);
+  if (pedGroup) ped ? pedGroup.addTo(map) : map.removeLayer(pedGroup);
+}
 document.querySelectorAll('#roleSeg button').forEach(b=>b.onclick=()=>{
   role = b.dataset.role;
   document.querySelectorAll('#roleSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  setRoleLayers(role);
   load();
 });
 
@@ -753,6 +764,7 @@ if (params.get('role') === 'driver') {
   role = 'driver';
   document.querySelectorAll('#roleSeg button').forEach(b => b.classList.toggle('on', b.dataset.role === 'driver'));
 }
+setRoleLayers(role);
 
 load();
 if (!STATIC_MODE) setInterval(load, 5*60*1000);
