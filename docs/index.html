@@ -67,6 +67,16 @@
   .legend b{color:var(--text);font-size:11px}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
   .legend .line{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .shed-badge{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;
+    background:var(--red);color:#fff;font:800 10px/1 Inter,Segoe UI,Arial,sans-serif;margin-right:5px;vertical-align:-2px}
+  .shed-warn{width:20px;height:20px;border-radius:50%;border:2px solid #fff;
+    background:linear-gradient(180deg,#ff6b6f,#e63946);color:#fff;display:grid;place-items:center;
+    font:800 13px/1 Inter,Segoe UI,Arial,sans-serif;cursor:pointer;
+    box-shadow:0 2px 10px rgba(0,0,0,.45);animation:shedPulse 2s ease-out infinite}
+  @keyframes shedPulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(255,90,95,.55),0 2px 10px rgba(0,0,0,.45)}
+    60%{box-shadow:0 0 0 8px rgba(255,90,95,0),0 2px 10px rgba(0,0,0,.45)}
+  }
   .leaflet-control-attribution{display:none!important}
   .legend.driver .legend-ped{display:none}
   .legend.ped .legend-streets{display:none}
@@ -159,6 +169,7 @@
     .seg button{flex:1;padding:9px 8px;font-size:12.5px}
     .layers{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .layers::-webkit-scrollbar{display:none}
+    .lbl-long{display:none}
     .layer{flex:0 0 auto;padding:8px 10px;font-size:11.5px;white-space:nowrap}
     .layer input{width:15px;height:15px}
     #map{height:clamp(340px,56dvh,540px);min-height:340px}
@@ -222,6 +233,7 @@
           <select id="scenario" title="Сценарий для демонстрации">
             <option value="real">Реальная погода</option>
             <option value="freezing_rain">Демо: ледяной дождь</option>
+            <option value="thaw">Демо: оттепель</option>
             <option value="thaw_freeze">Демо: оттепель → заморозок</option>
             <option value="cold_dry">Демо: сильный мороз</option>
           </select>
@@ -234,8 +246,8 @@
       <div class="card-head" style="padding-top:10px;padding-bottom:10px">
         <div class="layers">
           <label class="layer"><input type="checkbox" id="lyrStreets" checked> Улицы</label>
-          <label class="layer"><input type="checkbox" id="lyrRoofs" checked> Крыши: снег и сход</label>
-          <label class="layer"><input type="checkbox" id="lyrPed" checked> Переходы, лестницы, мосты</label>
+          <label class="layer"><input type="checkbox" id="lyrRoofs" checked> Крыши<span class="lbl-long">: снег и сход</span></label>
+          <label class="layer"><input type="checkbox" id="lyrPed" checked> Переходы<span class="lbl-long">, лестницы, мосты</span></label>
         </div>
       </div>
       <div class="map-shell">
@@ -252,6 +264,7 @@
           <div class="legend-roofs" style="margin-top:6px"><b>Крыши</b></div>
           <div class="legend-roofs"><i style="background:#dbe9ff"></i>снег (ярче — больше)</div>
           <div class="legend-roofs"><i style="background:var(--yellow)"></i>возможен сход</div>
+          <div class="legend-roofs"><span class="shed-badge">!</span>высокий риск схода</div>
           <div class="legend-ped" style="margin-top:6px"><b>Пешеходные пути</b></div>
           <div class="legend-ped"><span class="line" style="background:var(--red)"></span>лёд: лестницы, мосты</div>
           </div>
@@ -321,7 +334,7 @@ const NAMES  = {high:'Высокий', medium:'Средний', low:'Низки�
 const ROLE   = {pedestrian:'пешеход', driver:'водитель'};
 const STATIC_MODE = !!window.AG_STATIC;
 let map, streetLayers = [], roofLayers = [], pedLayers = [], data = null, roofs = null, pedways = null;
-let roofGroup = null, pedGroup = null;
+let roofGroup = null, pedGroup = null, warnGroup = null;
 let streetLayerByZone = {};
 let currentStreetId = '', rType = 'ice', role = 'pedestrian', photoData = null;
 
@@ -458,8 +471,24 @@ function drawStreets(zones){
   }
 }
 
+function roofCenter(geom){
+  let minLat=90, maxLat=-90, minLng=180, maxLng=-180;
+  (function walk(a){
+    if (!Array.isArray(a)) return;
+    if (typeof a[0] === 'number') {
+      const [lat,lng] = a;
+      if (lat<minLat) minLat=lat; if (lat>maxLat) maxLat=lat;
+      if (lng<minLng) minLng=lng; if (lng>maxLng) maxLng=lng;
+      return;
+    }
+    a.forEach(walk);
+  })(geom);
+  return [(minLat+maxLat)/2, (minLng+maxLng)/2];
+}
+
 function drawRoofs(){
   if (roofGroup) { map.removeLayer(roofGroup); roofGroup = null; }
+  if (warnGroup) { map.removeLayer(warnGroup); warnGroup = null; }
   roofLayers = [];
   if (!roofs) return;
   const items = roofsForZoom();
@@ -486,7 +515,38 @@ function drawRoofs(){
     roofGroup.addLayer(poly);
     roofLayers.push(poly);
   });
-  if (document.getElementById('lyrRoofs').checked) roofGroup.addTo(map);
+  // Восклицательные знаки на крышах с высокой вероятностью схода снега.
+  // Соседние крыши объединяем в одну метку, чтобы карта не превращалась в «ёлочку».
+  warnGroup = L.layerGroup();
+  const z = map.getZoom();
+  const narrow = window.innerWidth <= 640;
+  const cell = z >= 15 ? 0.00035 : z >= 14 ? 0.0009 : z >= 13 ? 0.0022 : 0.0035;
+  const warnLimit = narrow
+    ? (z >= 15 ? 220 : z >= 14 ? 90 : z >= 13 ? 30 : 16)
+    : (z >= 15 ? 400 : z >= 14 ? 150 : z >= 13 ? 50 : 24);
+  const seen = new Set();
+  const picks = [];
+  items.filter(r => r.level === 'high' && r.shed >= 0.7)
+    .sort((a,b) => b.shed - a.shed)
+    .forEach(r => {
+      const c = roofCenter(r.geom);
+      const key = Math.round(c[0]/cell) + ':' + Math.round(c[1]/cell);
+      if (seen.has(key)) return;
+      seen.add(key);
+      picks.push({r, c});
+    });
+  picks.slice(0, warnLimit).forEach(({r, c}) => {
+    const m = L.marker(c, {
+      icon: L.divIcon({className:'shed-warn', html:'!', iconSize:[20,20], iconAnchor:[10,10]}),
+      riseOnHover:true, keyboard:false, title:`Сход снега: ${Math.round(r.shed*100)}%`
+    });
+    m.bindPopup(roofPopup(r), {maxWidth:300});
+    warnGroup.addLayer(m);
+  });
+  if (document.getElementById('lyrRoofs').checked) {
+    roofGroup.addTo(map);
+    warnGroup.addTo(map);
+  }
 }
 
 function roofPopup(r){
@@ -608,7 +668,8 @@ function render(){
     <div><b>${level} риск.</b> ${esc(data.warning)}
     ${shed.max_shed>=0.5 ? ` · С крыш возможен сход снега и льда (до ${Math.round(shed.max_shed*100)}%).` : ''}</div>`;
   document.getElementById('genAt').textContent = (STATIC_MODE?'снимок ':'обновлено ') + data.generated_at;
-  document.getElementById('statusText').textContent = (STATIC_MODE?'демо-снимок · ':'онлайн · ') + data.city.name;
+  const cityLabel = window.innerWidth <= 640 ? 'ХМ' : data.city.name;
+  document.getElementById('statusText').textContent = (STATIC_MODE?'демо · ':'онлайн · ') + cityLabel;
   const w = data.weather;
   document.getElementById('stats').innerHTML = `
     <div class="stat"><div class="v">${w.temperature.toFixed(1)}°C</div><div class="k">воздух</div></div>
@@ -741,8 +802,8 @@ document.getElementById('scenario').onchange = load;
 document.getElementById('search').oninput = renderList;
 document.getElementById('lyrStreets').onchange = e => streetLayers.forEach(l => e.target.checked ? l.addTo(map) : map.removeLayer(l));
 document.getElementById('lyrRoofs').onchange = e => {
-  if (!roofGroup) return;
-  e.target.checked ? roofGroup.addTo(map) : map.removeLayer(roofGroup);
+  if (roofGroup) e.target.checked ? roofGroup.addTo(map) : map.removeLayer(roofGroup);
+  if (warnGroup) e.target.checked ? warnGroup.addTo(map) : map.removeLayer(warnGroup);
 };
 document.getElementById('lyrPed').onchange = e => {
   if (!pedGroup) return;
@@ -759,6 +820,7 @@ function setRoleLayers(r){
   legend.classList.toggle('driver', !ped);
   streetLayers.forEach(l => { if (ped) map.removeLayer(l); else if (!map.hasLayer(l)) l.addTo(map); });
   if (roofGroup && !map.hasLayer(roofGroup)) roofGroup.addTo(map);
+  if (warnGroup && !map.hasLayer(warnGroup)) warnGroup.addTo(map);
   if (pedGroup) ped ? pedGroup.addTo(map) : map.removeLayer(pedGroup);
 }
 document.querySelectorAll('#roleSeg button').forEach(b=>b.onclick=()=>{
