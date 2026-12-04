@@ -101,6 +101,8 @@
   .winter-tiles{filter:brightness(1.04) contrast(.93) saturate(.55)}
   .foot{color:var(--muted);font-size:11.5px;margin-top:14px;line-height:1.7}
   .leaflet-container{font-family:inherit}
+  .leaflet-control-layers-toggle{width:40px;height:40px;border-radius:12px}
+  .leaflet-control-layers-expanded{padding:9px 11px}
   .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#151d31;color:var(--text);
     border:1px solid var(--line)}
   .pop h3{margin:0 0 4px;font-size:14px}
@@ -355,13 +357,12 @@ function initMap(){
   firstBase.on('tileerror', () => { if (tileLoaded === 0) useStreet('Тёмная подложка недоступна — включена карта улиц.'); });
   setTimeout(() => { if (tileLoaded < 3 && map.hasLayer(esriDark)) useStreet('Подложка долго не грузится — включена карта улиц.'); }, 8000);
 
-  // На телефоне выбор подложки свёрнут в компактную кнопку и закрывается после выбора.
-  const isPhone = () => window.matchMedia('(max-width:640px)').matches;
+  // Выбор подложки свёрнут в компактную кнопку на всех устройствах и закрывается после выбора.
   const layerControl = L.control.layers(
     {'Тёмная карта':esriDark,'Улицы':esriStreet,'Зимняя карта':winter,'OpenStreetMap':osm},{},
-    {position:'topright', collapsed:isPhone()}
+    {position:'topright', collapsed:true}
   ).addTo(map);
-  map.on('baselayerchange', () => { if (isPhone()) layerControl.collapse(); });
+  map.on('baselayerchange', () => layerControl.collapse());
 
   // На мелком масштабе рисуем только важные объекты — карта остаётся быстрой.
   map.on('zoomend', () => {
