@@ -49,7 +49,7 @@
   .layer{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
     background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
   .layer input{accent-color:var(--blue)}
-  #map{height:clamp(460px,calc(100vh - 300px),820px);width:100%;background:#0b1220}
+  #map{height:clamp(460px,calc(100vh - 300px),820px);width:100%;background:#dfe6ee}
   .map-loading{position:absolute;inset:0;display:grid;place-items:center;z-index:460;
     background:rgba(11,18,32,.72);color:var(--muted);font-size:13px;pointer-events:none;
     transition:opacity .3s}
@@ -243,25 +243,30 @@ function initMap(){
   map.createPane('roofPane'); map.getPane('roofPane').style.zIndex = 395;
   map.createPane('pedPane'); map.getPane('pedPane').style.zIndex = 410;
 
-  // CARTO тёмная подложка: стабильнее и быстрее, чем tile.openstreetmap.org.
-  const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+  // Светлая подложка CARTO Voyager: улицы и подписи хорошо видны на любом экране.
+  const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
     subdomains:'abcd', maxZoom:20,
     attribution:'&copy; OpenStreetMap &copy; CARTO'
   }).addTo(map);
+  const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    subdomains:'abcd', maxZoom:20,
+    attribution:'&copy; OpenStreetMap &copy; CARTO'
+  });
   const fallback = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png',{
     maxZoom:19, attribution:'&copy; OpenStreetMap'
   });
-  let tileErrors = 0, switched = false;
-  carto.on('tileerror', () => {
+  let tileErrors = 0, tileLoaded = 0, switched = false;
+  const useFallback = (reason) => {
     if (switched) return;
-    if (++tileErrors >= 4) {
-      switched = true;
-      map.removeLayer(carto);
-      fallback.addTo(map);
-      toast('Основная подложка недоступна — включена резервная карта OSM.');
-    }
-  });
-  L.control.layers({'Тёмная карта':carto,'Схема OSM':fallback},{},{position:'topright',collapsed:true}).addTo(map);
+    switched = true;
+    map.removeLayer(carto);
+    fallback.addTo(map);
+    toast(reason);
+  };
+  carto.on('tileload', () => { tileLoaded++; });
+  carto.on('tileerror', () => { if (++tileErrors >= 3) useFallback('Подложка CARTO недоступна — включена резервная карта OSM.'); });
+  setTimeout(() => { if (tileLoaded < 3) useFallback('Подложка не загрузилась — включена резервная карта OSM.'); }, 7000);
+  L.control.layers({'Светлая карта':carto,'Тёмная карта':dark,'Схема OSM':fallback},{},{position:'topright',collapsed:false}).addTo(map);
 
   // На мелком масштабе рисуем только важные объекты — карта остаётся быстрой.
   map.on('zoomend', () => {
