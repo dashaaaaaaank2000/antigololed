@@ -98,7 +98,11 @@
   .photo-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .photo-meta button{margin-left:auto;background:var(--panel2);border:1px solid var(--line);color:var(--text);
     border-radius:8px;padding:5px 9px;font-size:11px;cursor:pointer}
-  .winter-tiles{filter:brightness(1.04) contrast(.93) saturate(.55)}
+  .leaflet-winter-pane{filter:grayscale(.6) brightness(1.42) contrast(.86) sepia(.32) hue-rotate(162deg) saturate(1.5)}
+  .winter-haze{position:absolute;inset:0;z-index:350;pointer-events:none;opacity:0;
+    transition:opacity .35s;mix-blend-mode:screen;
+    background:linear-gradient(180deg,rgba(176,205,236,.34),rgba(205,226,247,.24))}
+  .winter-haze.on{opacity:1}
   .foot{color:var(--muted);font-size:11.5px;margin-top:14px;line-height:1.7}
   .leaflet-container{font-family:inherit}
   .leaflet-control-layers-toggle{width:40px;height:40px;border-radius:12px}
@@ -228,6 +232,7 @@
       </div>
       <div class="map-shell">
         <div id="map"></div>
+        <div class="winter-haze" id="winterHaze"></div>
         <div class="map-loading" id="mapLoading">Загружаем карту…</div>
         <div class="legend" id="legend">
           <div class="legend-head" onclick="document.getElementById('legend').classList.toggle('open')">Легенда ▾</div>
@@ -318,6 +323,10 @@ function initMap(){
   map = L.map('map',{zoomControl:true, attributionControl:false, preferCanvas:true}).setView([61.0042,69.0140], 13);
   map.createPane('roofPane'); map.getPane('roofPane').style.zIndex = 395;
   map.createPane('pedPane'); map.getPane('pedPane').style.zIndex = 410;
+  // Отдельные панели для зимней спутниковой подложки: фильтр применяется ко всей панели.
+  map.createPane('winterPane'); map.getPane('winterPane').className += ' winter-pane';
+  map.getPane('winterPane').style.zIndex = 205;
+  map.createPane('winterLabels'); map.getPane('winterLabels').style.zIndex = 206;
 
   // Esri ArcGIS: надёжная подложка с подписями улиц (CARTO/OSM в РФ часто отдают пустые тайлы).
   const esriDark = L.layerGroup([
@@ -332,11 +341,11 @@ function initMap(){
     maxZoom:19, attribution:'&copy; Esri, HERE, Garmin, OpenStreetMap'
   });
   const winter = L.layerGroup([
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{
-      maxZoom:16, maxNativeZoom:16, className:'winter-tiles', attribution:'&copy; Esri, HERE, Garmin, OpenStreetMap'
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+      maxZoom:19, pane:'winterPane', attribution:'&copy; Esri, Maxar, Earthstar Geographics'
     }),
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{
-      maxZoom:16, maxNativeZoom:16
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{
+      maxZoom:19, pane:'winterLabels'
     })
   ]);
   const osm = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png',{
@@ -362,7 +371,10 @@ function initMap(){
     {'Тёмная карта':esriDark,'Улицы':esriStreet,'Зимняя карта':winter,'OpenStreetMap':osm},{},
     {position:'topright', collapsed:true}
   ).addTo(map);
-  map.on('baselayerchange', () => layerControl.collapse());
+  map.on('baselayerchange', (e) => {
+    document.getElementById('winterHaze').classList.toggle('on', e.name === 'Зимняя карта');
+    layerControl.collapse();
+  });
 
   // На мелком масштабе рисуем только важные объекты — карта остаётся быстрой.
   map.on('zoomend', () => {
