@@ -499,13 +499,12 @@ function drawRoofs(){
     L.popup({maxWidth:320}).setLatLng(e.latlng).setContent(roofPopup(r)).openOn(map);
   });
   items.forEach(r=>{
-    const alpha = Math.min(0.62, 0.10 + r.snow_cm / 50);
-    const color = r.level==='high' ? COLORS.high : r.level==='medium' ? COLORS.yellow : '#9fc2ec';
+    const alpha = Math.min(0.5, 0.08 + r.snow_cm / 60);
+    // Без контуров: заливка крыш не сливается в сплошную сетку.
+    const fill = r.level==='high' ? '#ffd9dc' : r.level==='medium' ? '#ffedb0' : '#dbe9ff';
     const poly = L.polygon(r.geom, {
-      pane:'roofPane',
-      color, weight: r.level==='high' ? 1.8 : r.level==='medium' ? 1.1 : 0.5,
-      opacity: r.level==='low' ? 0.35 : 0.85,
-      fillColor:'#dbe9ff', fillOpacity: alpha, interactive:interactive
+      pane:'roofPane', stroke:false,
+      fillColor: fill, fillOpacity: alpha, interactive:interactive
     });
     poly._roof = r;
     if (r.level !== 'low') {
