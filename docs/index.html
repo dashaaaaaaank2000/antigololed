@@ -49,23 +49,73 @@
   .layer{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
     background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
   .layer input{accent-color:var(--blue)}
-  #map{height:clamp(460px,calc(100vh - 300px),820px);width:100%;background:#dfe6ee}
+  #map{height:clamp(460px,calc(100vh - 300px),820px);height:clamp(460px,calc(100dvh - 300px),820px);width:100%;background:#dfe6ee}
   .map-loading{position:absolute;inset:0;display:grid;place-items:center;z-index:460;
     background:rgba(11,18,32,.72);color:var(--muted);font-size:13px;pointer-events:none;
     transition:opacity .3s}
   .map-loading.hide{opacity:0}
   @media (max-width:980px){
-    #map{height:clamp(380px,62vh,620px);min-height:380px}
+    #map{height:clamp(380px,62vh,620px);height:clamp(380px,62dvh,620px);min-height:380px}
     .list{max-height:260px}
     header{padding:12px 14px}
     .wrap{padding:12px 12px 20px}
     .warning{font-size:12.5px;padding:10px 12px}
   }
+  @media (max-width:640px){
+    html,body{overflow-x:hidden}
+    header{padding:9px 12px;gap:9px}
+    .logo{width:32px;height:32px;border-radius:9px;font-size:18px}
+    h1{font-size:15px}
+    .sub{font-size:10px;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pill{font-size:10.5px;padding:6px 9px;max-width:46vw}
+    .pill #statusText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .wrap{padding:9px 9px calc(18px + env(safe-area-inset-bottom))}
+    .warning{font-size:11.5px;line-height:1.45;padding:9px 11px;border-radius:11px;margin-bottom:10px;gap:8px}
+    .grid{gap:10px}
+    .card{border-radius:13px}
+    .card-head{padding:11px 12px;gap:7px}
+    .card-head h2{font-size:13px}
+    .card-head .hint{font-size:10.5px}
+    .controls{margin-left:0;width:100%;gap:6px}
+    #scenario{flex:1 1 100%;width:100%;font-size:13px;padding:9px 10px}
+    .seg{width:100%}
+    .seg button{flex:1;padding:9px 8px;font-size:12.5px}
+    .layers{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .layers::-webkit-scrollbar{display:none}
+    .layer{flex:0 0 auto;padding:8px 10px;font-size:11.5px;white-space:nowrap}
+    .layer input{width:15px;height:15px}
+    #map{height:clamp(340px,56dvh,540px);min-height:340px}
+    .legend{left:8px;bottom:8px;padding:7px 10px;font-size:10.5px;line-height:1.55;max-width:calc(100% - 16px)}
+    .legend-head{display:block}
+    .legend:not(.open) .legend-body{display:none}
+    .legend b{font-size:10px}
+    .stats{grid-template-columns:repeat(3,1fr);gap:6px;padding:9px 10px}
+    .stat{padding:7px 8px;border-radius:10px}
+    .stat .v{font-size:14px}
+    .stat .k{font-size:9.5px}
+    .searchbox{padding:9px 12px 0}
+    select,input[type=text],textarea{font-size:16px}
+    .list{max-height:46dvh;padding:6px 6px 10px}
+    .item{padding:11px 9px;gap:9px}
+    .item .name{font-size:13px}
+    .item .meta{font-size:11px}
+    .actions{padding:10px 12px;gap:8px}
+    .btn{min-height:44px;padding:11px 13px;font-size:13px}
+    .foot{font-size:10.5px;margin-top:10px;line-height:1.55}
+    .modal{place-items:end center;padding:0}
+    .sheet{width:100%;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+    .toast{left:9px;right:9px;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateY(90px);text-align:center}
+    .toast.show{transform:translateY(0)}
+    .leaflet-control-zoom a{width:34px;height:34px;line-height:34px;font-size:20px}
+    .leaflet-control-layers{font-size:12px}
+  }
   .legend{position:absolute;left:12px;bottom:12px;z-index:450;background:rgba(13,19,33,.88);
     border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.8;color:var(--muted)}
+  .legend-head{display:none;cursor:pointer;font-size:11.5px;font-weight:600;color:var(--text);user-select:none}
   .legend b{color:var(--text);font-size:11px}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
   .legend .line{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .leaflet-control-attribution{display:none!important}
   .map-shell{position:relative}
   .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px 14px}
   @media (max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}}
@@ -118,6 +168,14 @@
     background:#1e2a46;border:1px solid var(--line);color:var(--text);padding:11px 16px;border-radius:12px;
     font-size:13px;transition:.25s;z-index:1100}
   .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  @media (max-width:640px){
+    .modal.open{place-items:end center;padding:0}
+    .modal .sheet{width:100%;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;
+      padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+    .toast{left:9px;right:9px;bottom:calc(14px + env(safe-area-inset-bottom));
+      transform:translateY(90px);text-align:center}
+    .toast.show{transform:translateY(0)}
+  }
 </style>
 </head>
 <body>
@@ -162,7 +220,9 @@
       <div class="map-shell">
         <div id="map"></div>
         <div class="map-loading" id="mapLoading">Загружаем карту…</div>
-        <div class="legend">
+        <div class="legend" id="legend">
+          <div class="legend-head" onclick="document.getElementById('legend').classList.toggle('open')">Легенда ▾</div>
+          <div class="legend-body">
           <div><b>Улицы</b></div>
           <div><span class="line" style="background:var(--red)"></span>высокий риск</div>
           <div><span class="line" style="background:var(--yellow)"></span>средний риск</div>
@@ -172,6 +232,7 @@
           <div><i style="background:var(--yellow)"></i>возможен сход</div>
           <div style="margin-top:6px"><b>Пешеходные пути</b></div>
           <div><span class="line" style="background:var(--red)"></span>лёд: лестницы, мосты</div>
+          </div>
         </div>
       </div>
       <div class="stats" id="stats"></div>
@@ -240,7 +301,7 @@ let currentStreetId = '', rType = 'ice', role = 'pedestrian', photoData = null;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 function initMap(){
-  map = L.map('map',{zoomControl:true, attributionControl:true, preferCanvas:true}).setView([61.0042,69.0140], 13);
+  map = L.map('map',{zoomControl:true, attributionControl:false, preferCanvas:true}).setView([61.0042,69.0140], 13);
   map.createPane('roofPane'); map.getPane('roofPane').style.zIndex = 395;
   map.createPane('pedPane'); map.getPane('pedPane').style.zIndex = 410;
 
