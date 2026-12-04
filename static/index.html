@@ -69,6 +69,7 @@
   .legend .line{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
   .leaflet-control-attribution{display:none!important}
   .legend.driver .legend-ped{display:none}
+  .legend.ped .legend-streets{display:none}
   .map-shell{position:relative}
   .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px 14px}
   @media (max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}}
@@ -189,6 +190,12 @@
     .leaflet-control-layers{font-size:13px}
     .leaflet-control-layers-toggle{width:40px;height:40px;border-radius:12px}
     .leaflet-control-layers-expanded{padding:9px 11px;max-width:72vw}
+    .card.streets .card-head{cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .card.streets .card-head::after{content:'▾';margin-left:auto;color:var(--muted);font-size:13px;transition:transform .2s}
+    .card.streets.collapsed .card-head::after{transform:rotate(-90deg)}
+    .card.streets.collapsed .searchbox,
+    .card.streets.collapsed .list,
+    .card.streets.collapsed .actions{display:none}
   }
 </style>
 </head>
@@ -238,10 +245,10 @@
         <div class="legend" id="legend">
           <div class="legend-head" onclick="document.getElementById('legend').classList.toggle('open')">Легенда ▾</div>
           <div class="legend-body">
-          <div><b>Улицы</b></div>
-          <div><span class="line" style="background:var(--red)"></span>высокий риск</div>
-          <div><span class="line" style="background:var(--yellow)"></span>средний риск</div>
-          <div><span class="line" style="background:var(--green)"></span>низкий / обработано</div>
+          <div class="legend-streets"><b>Улицы</b></div>
+          <div class="legend-streets"><span class="line" style="background:var(--red)"></span>высокий риск</div>
+          <div class="legend-streets"><span class="line" style="background:var(--yellow)"></span>средний риск</div>
+          <div class="legend-streets"><span class="line" style="background:var(--green)"></span>низкий / обработано</div>
           <div class="legend-roofs" style="margin-top:6px"><b>Крыши</b></div>
           <div class="legend-roofs"><i style="background:#dbe9ff"></i>снег (ярче — больше)</div>
           <div class="legend-roofs"><i style="background:var(--yellow)"></i>возможен сход</div>
@@ -254,8 +261,8 @@
     </section>
 
     <aside style="display:flex;flex-direction:column;gap:16px">
-      <section class="card">
-        <div class="card-head"><h2>Улицы города</h2><span class="hint" id="found"></span></div>
+      <section class="card streets" id="streetsCard">
+        <div class="card-head" id="streetsHead"><h2>Улицы города</h2><span class="hint" id="found"></span></div>
         <div class="searchbox"><input type="text" id="search" placeholder="Поиск улицы…"></div>
         <div class="list" id="list"></div>
         <div class="actions">
@@ -443,6 +450,7 @@ function drawStreets(zones){
       streetLayers.push(c);
     }
   });
+  if (!document.getElementById('lyrStreets').checked) streetLayers.forEach(l => map.removeLayer(l));
   if (zones.length && !map._fitted) {
     map.setView([61.0042, 69.0140], 13);
     map._fitted = true;
@@ -742,11 +750,13 @@ document.getElementById('lyrPed').onchange = e => {
 // Пешеходу — крыши и пешеходные пути; водителю — дороги и крыши (чтобы не парковаться под сходом снега).
 function setRoleLayers(r){
   const ped = r !== 'driver';
-  document.getElementById('lyrStreets').checked = true;
+  document.getElementById('lyrStreets').checked = !ped;
   document.getElementById('lyrRoofs').checked = true;
   document.getElementById('lyrPed').checked = ped;
-  document.getElementById('legend').classList.toggle('driver', !ped);
-  streetLayers.forEach(l => { if (!map.hasLayer(l)) l.addTo(map); });
+  const legend = document.getElementById('legend');
+  legend.classList.toggle('ped', ped);
+  legend.classList.toggle('driver', !ped);
+  streetLayers.forEach(l => { if (ped) map.removeLayer(l); else if (!map.hasLayer(l)) l.addTo(map); });
   if (roofGroup && !map.hasLayer(roofGroup)) roofGroup.addTo(map);
   if (pedGroup) ped ? pedGroup.addTo(map) : map.removeLayer(pedGroup);
 }
@@ -756,6 +766,12 @@ document.querySelectorAll('#roleSeg button').forEach(b=>b.onclick=()=>{
   setRoleLayers(role);
   load();
 });
+// На телефоне список улиц можно свернуть, чтобы освободить экран.
+document.getElementById('streetsHead').onclick = () => {
+  if (window.matchMedia('(max-width:640px)').matches) {
+    document.getElementById('streetsCard').classList.toggle('collapsed');
+  }
+};
 
 initMap();
 
