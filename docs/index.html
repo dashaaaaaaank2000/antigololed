@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>АнтиГололёд — Ханты-Мансийск</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --bg:#0d1321; --panel:#151d31; --panel2:#1b2540; --line:#26334f;
+    --text:#e8edf7; --muted:#8b98b5; --blue:#4b8dff; --blue2:#2f6fe0;
+    --red:#ff5a5f; --yellow:#ffb020; --green:#2fc47a; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:
+    radial-gradient(1200px 600px at 20% -10%,#18305c 0%,transparent 55%),var(--bg);
+    color:var(--text);min-height:100vh}
+  header{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);
+    background:rgba(13,19,33,.75);backdrop-filter:blur(10px);position:sticky;top:0;z-index:500}
+  .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#4b8dff,#7de1ff);
+    display:grid;place-items:center;font-size:22px;box-shadow:0 6px 18px rgba(75,141,255,.35)}
+  h1{font-size:17px;margin:0;letter-spacing:.2px}
+  .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .spacer{flex:1}
+  .pill{font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--muted);display:flex;gap:7px;align-items:center}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  .wrap{padding:18px 22px 28px;max-width:1500px;margin:0 auto}
+  .warning{display:flex;gap:12px;align-items:center;padding:13px 16px;border-radius:14px;
+    border:1px solid rgba(255,176,32,.35);background:linear-gradient(90deg,rgba(255,176,32,.14),rgba(255,90,95,.08));
+    margin-bottom:16px;font-size:14px}
+  .warning b{color:#ffd27a}
+  .grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(340px,.95fr);gap:16px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),#121a2b);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden}
+  .card-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .card-head h2{font-size:14px;margin:0;font-weight:600}
+  .card-head .hint{font-size:12px;color:var(--muted)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+  select,button,input{font-family:inherit}
+  select,input[type=text]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:8px 10px;font-size:12px;outline:none}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg button{background:transparent;border:0;color:var(--muted);padding:6px 10px;border-radius:8px;
+    font-size:12px;cursor:pointer}
+  .seg button.on{background:var(--blue);color:#fff}
+  .layers{display:flex;gap:6px;flex-wrap:wrap}
+  .layer{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+  .layer input{accent-color:var(--blue)}
+  #map{height:560px;width:100%;background:#0b1220}
+  .legend{position:absolute;left:12px;bottom:12px;z-index:450;background:rgba(13,19,33,.88);
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.8;color:var(--muted)}
+  .legend b{color:var(--text);font-size:11px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+  .legend .line{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .map-shell{position:relative}
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px 14px}
+  @media (max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+  .stat .v{font-size:16px;font-weight:700}
+  .stat .k{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .list{padding:8px 10px 12px;max-height:340px;overflow:auto}
+  .item{display:flex;gap:11px;align-items:flex-start;padding:9px 10px;border-radius:12px;cursor:pointer;
+    border:1px solid transparent}
+  .item:hover{background:var(--panel2);border-color:var(--line)}
+  .item .st{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto;box-shadow:0 0 8px currentColor}
+  .item .name{font-size:12.5px;font-weight:600}
+  .item .meta{font-size:11px;color:var(--muted);margin-top:2px}
+  .item .p{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .searchbox{padding:10px 14px 0}
+  .searchbox input{width:100%}
+  .actions{padding:12px 14px;display:flex;gap:10px;border-top:1px solid var(--line)}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;
+    padding:10px 14px;font-size:13px;cursor:pointer;font-weight:600}
+  .btn.primary{background:linear-gradient(135deg,var(--blue),var(--blue2));border-color:transparent}
+  .btn:active{transform:translateY(1px)}
+  .foot{color:var(--muted);font-size:11.5px;margin-top:14px;line-height:1.7}
+  .leaflet-container{font-family:inherit}
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#151d31;color:var(--text);
+    border:1px solid var(--line)}
+  .pop h3{margin:0 0 4px;font-size:14px}
+  .pop p{margin:0 0 8px;font-size:12px;color:var(--muted)}
+  .pop .row{display:flex;gap:7px;margin-top:9px}
+  .pop .mini{font-size:11px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);cursor:pointer}
+  .pop .mini.ice{background:rgba(255,90,95,.18);border-color:rgba(255,90,95,.5)}
+  .pop .mini.clean{background:rgba(47,196,122,.16);border-color:rgba(47,196,122,.45)}
+  .modal{position:fixed;inset:0;background:rgba(5,8,15,.7);display:none;place-items:center;z-index:1000;
+    padding:16px;backdrop-filter:blur(4px)}
+  .modal.open{display:grid}
+  .sheet{width:min(460px,100%);background:linear-gradient(180deg,#182138,#111827);border:1px solid var(--line);
+    border-radius:18px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .sheet h3{margin:0 0 14px;font-size:16px}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+  textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    color:var(--text);padding:10px;font-size:13px;font-family:inherit;outline:none;resize:vertical;min-height:66px}
+  .chips{display:flex;gap:8px}
+  .chips button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+    border-radius:10px;padding:9px;font-size:12px;cursor:pointer}
+  .chips button.on{color:#fff}
+  .chips button.on.ice{background:rgba(255,90,95,.25);border-color:var(--red)}
+  .chips button.on.clean{background:rgba(47,196,122,.22);border-color:var(--green)}
+  .sheet .actions{padding:14px 0 0;border:0}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);opacity:0;
+    background:#1e2a46;border:1px solid var(--line);color:var(--text);padding:11px 16px;border-radius:12px;
+    font-size:13px;transition:.25s;z-index:1100}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">❄</div>
+  <div>
+    <h1>АнтиГололёд</h1>
+    <div class="sub">187 улиц · 12 589 крыш · 1 376 пешеходных путей</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="pill"><span class="dot"></span><span id="statusText">данные загружаются…</span></div>
+</header>
+
+<div class="wrap">
+  <div class="warning" id="warning">⏳ Получаем прогноз и рассчитываем риск…</div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <h2>Карта улиц и крыш</h2>
+        <div class="hint" id="genAt"></div>
+        <div class="controls">
+          <select id="scenario" title="Сценарий для демонстрации">
+            <option value="real">Реальная погода</option>
+            <option value="freezing_rain">Демо: ледяной дождь</option>
+            <option value="thaw_freeze">Демо: оттепель → заморозок</option>
+            <option value="cold_dry">Демо: сильный мороз</option>
+          </select>
+          <div class="seg" id="roleSeg">
+            <button data-role="pedestrian" class="on">Пешеход</button>
+            <button data-role="driver">Водитель</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-head" style="padding-top:10px;padding-bottom:10px">
+        <div class="layers">
+          <label class="layer"><input type="checkbox" id="lyrStreets" checked> Улицы</label>
+          <label class="layer"><input type="checkbox" id="lyrRoofs" checked> Крыши: снег и сход</label>
+          <label class="layer"><input type="checkbox" id="lyrPed" checked> Переходы, лестницы, мосты</label>
+        </div>
+      </div>
+      <div class="map-shell">
+        <div id="map"></div>
+        <div class="legend">
+          <div><b>Улицы</b></div>
+          <div><span class="line" style="background:var(--red)"></span>высокий риск</div>
+          <div><span class="line" style="background:var(--yellow)"></span>средний риск</div>
+          <div><span class="line" style="background:var(--green)"></span>низкий / обработано</div>
+          <div style="margin-top:6px"><b>Крыши</b></div>
+          <div><i style="background:#dbe9ff"></i>снег (ярче — больше)</div>
+          <div><i style="background:var(--yellow)"></i>возможен сход</div>
+          <div style="margin-top:6px"><b>Пешеходные пути</b></div>
+          <div><span class="line" style="background:var(--red)"></span>лёд: лестницы, мосты</div>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <aside style="display:flex;flex-direction:column;gap:16px">
+      <section class="card">
+        <div class="card-head"><h2>Улицы города</h2><span class="hint" id="found"></span></div>
+        <div class="searchbox"><input type="text" id="search" placeholder="Поиск улицы…"></div>
+        <div class="list" id="list"></div>
+        <div class="actions">
+          <button class="btn primary" style="flex:1" onclick="openReport(currentStreetId)">Сообщить о состоянии</button>
+          <button class="btn" onclick="load()">Обновить</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Что делать сейчас</h2></div>
+        <div style="padding:14px 16px;font-size:13px;line-height:1.65" id="adviceBox"></div>
+        <div style="padding:0 16px 14px;font-size:12px;color:var(--muted)" id="weatherBox"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="foot">
+    Источники: Open-Meteo (погода), Гидрометцентр (предупреждение о гололедице),
+    OpenStreetMap (улицы и здания). Карта не заменяет официальные предупреждения.<span id="staticNote"></span>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h3>Сообщить о состоянии участка</h3>
+    <label>Улица</label>
+    <select id="rStreet" style="width:100%"></select>
+    <label>Что наблюдаете</label>
+    <div class="chips" id="rType">
+      <button data-type="ice" class="on ice">🧊 Есть лёд</button>
+      <button data-type="cleaned">✅ Обработано</button>
+    </div>
+    <label>Комментарий</label>
+    <textarea id="rComment" placeholder="Например: обледенение на переходе у остановки"></textarea>
+    <label>Фото (необязательно)</label>
+    <input type="file" id="rPhoto" accept="image/*">
+    <div class="actions">
+      <button class="btn" onclick="closeReport()">Отмена</button>
+      <button class="btn primary" style="flex:1" onclick="sendReport()">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>window.AG_STATIC=true;</script>
+<script>
+const COLORS = {high:'#ff5a5f', medium:'#ffb020', low:'#2fc47a'};
+const NAMES  = {high:'Высокий', medium:'Средний', low:'Низкий'};
+const ROLE   = {pedestrian:'пешеход', driver:'водитель'};
+const STATIC_MODE = !!window.AG_STATIC;
+let map, streetLayers = [], roofLayers = [], pedLayers = [], data = null, roofs = null, pedways = null;
+let roofGroup = null, pedGroup = null;
+let streetLayerByZone = {};
+let currentStreetId = '', rType = 'ice', role = 'pedestrian', photoData = null;
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function initMap(){
+  map = L.map('map',{zoomControl:true, attributionControl:true, preferCanvas:true}).setView([61.0042,69.0140], 13);
+  map.createPane('roofPane'); map.getPane('roofPane').style.zIndex = 395;
+  map.createPane('pedPane'); map.getPane('pedPane').style.zIndex = 410;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19, attribution:'&copy; OpenStreetMap'
+  }).addTo(map);
+}
+
+function streetColor(z){
+  if (z.status==='confirmed') return COLORS.high;
+  if (z.status==='cleaned') return COLORS.green;
+  return COLORS[z.level];
+}
+
+function drawStreets(zones){
+  streetLayers.forEach(l=>map.removeLayer(l));
+  streetLayers = [];
+  streetLayerByZone = {};
+  zones.forEach(z=>{
+    const color = streetColor(z);
+    const segments = (z.segments && z.segments.length) ? z.segments
+      : (z.geom && z.geom.length > 1 ? [z.geom] : []);
+    if (segments.length) {
+      segments.forEach(seg=>{
+        if (!seg || seg.length < 2) return;
+        const line = L.polyline(seg, {
+          color, weight: z.priority ? 6 : 3.5, opacity: z.priority ? 0.95 : 0.78,
+          dashArray: z.status==='cleaned' ? '6 6' : null, lineCap:'round'
+        }).addTo(map);
+        line.bindPopup(popupHtml(z),{maxWidth:300});
+        line.on('click',()=>{currentStreetId=z.id;});
+        line.bindTooltip(`${esc(z.name)} · ${Math.round(z.probability*100)}%`, {sticky:true});
+        if (!streetLayerByZone[z.id]) streetLayerByZone[z.id] = line;
+        streetLayers.push(line);
+      });
+    } else {
+      const c = L.circleMarker([z.lat,z.lon],{radius:10,color,weight:2,fillColor:color,fillOpacity:.35}).addTo(map);
+      c.bindPopup(popupHtml(z),{maxWidth:300});
+      c.on('click',()=>{currentStreetId=z.id;});
+      streetLayerByZone[z.id] = c;
+      streetLayers.push(c);
+    }
+  });
+  if (zones.length && !map._fitted) {
+    const pts = [];
+    zones.forEach(z => (z.geom || []).forEach(p => pts.push(p)));
+    if (pts.length) { map.fitBounds(pts, {padding:[20,20]}); map._fitted = true; }
+  }
+}
+
+function drawRoofs(){
+  if (roofGroup) { map.removeLayer(roofGroup); roofGroup = null; }
+  roofLayers = [];
+  if (!roofs) return;
+  roofGroup = L.featureGroup();
+  roofGroup.on('click', e => {
+    const r = e.layer && e.layer._roof;
+    if (!r) return;
+    L.popup({maxWidth:320}).setLatLng(e.latlng).setContent(roofPopup(r)).openOn(map);
+  });
+  roofs.roofs.forEach(r=>{
+    const alpha = Math.min(0.62, 0.10 + r.snow_cm / 50);
+    const color = r.level==='high' ? COLORS.high : r.level==='medium' ? COLORS.yellow : '#9fc2ec';
+    const poly = L.polygon(r.geom, {
+      pane:'roofPane',
+      color, weight: r.level==='high' ? 1.8 : r.level==='medium' ? 1.1 : 0.5,
+      opacity: r.level==='low' ? 0.35 : 0.85,
+      fillColor:'#dbe9ff', fillOpacity: alpha, interactive:true
+    });
+    poly._roof = r;
+    if (r.level !== 'low') {
+      poly.bindTooltip(`Снег ≈ ${r.snow_cm} см · сход ${Math.round(r.shed*100)}%`, {sticky:true});
+    }
+    roofGroup.addLayer(poly);
+    roofLayers.push(poly);
+  });
+  if (document.getElementById('lyrRoofs').checked) roofGroup.addTo(map);
+}
+
+function roofPopup(r){
+  const name = r.name || r.addr || 'Здание OpenStreetMap';
+  return `<div class="pop">
+    <h3>${esc(name)}</h3>
+    <p>${r.addr && r.name ? esc(r.addr) : (r.levels ? r.levels + ' этажей' : 'этажность не указана')} · ${r.area || '—'} м²</p>
+    <div style="font-size:12px"><b style="color:${COLORS[r.level]}">
+      Сход снега: ${NAMES[r.level]} риск · ${Math.round(r.shed*100)}%</b></div>
+    <p style="margin-top:6px">Снег на кровле ≈ ${r.snow_cm} см · высота ≈ ${Math.round(r.height)} м</p>
+    <div style="font-size:12px;line-height:1.5">${r.level==='high'
+      ? 'Не проходите близко к стенам, козырькам и водостокам. Возможен сход снега и льда.'
+      : r.level==='medium' ? 'Осторожно у края кровли и водосточных труб.' : 'Существенный сход маловероятен.'}</div>
+  </div>`;
+}
+
+function drawPedways(){
+  if (pedGroup) { map.removeLayer(pedGroup); pedGroup = null; }
+  pedLayers = [];
+  if (!pedways) return;
+  pedGroup = L.featureGroup();
+  pedGroup.on('click', e => {
+    const p = e.layer && e.layer._ped;
+    if (!p) return;
+    L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(pedPopup(p)).openOn(map);
+  });
+  pedways.pedways.forEach(p=>{
+    const color = COLORS[p.level];
+    const line = L.polyline(p.geom, {
+      pane:'pedPane', color,
+      weight: (p.steps || p.bridge) ? 3.0 : 1.4,
+      opacity: (p.steps || p.bridge) ? 0.9 : 0.55,
+      dashArray: p.steps ? '4 3' : (p.bridge ? '8 4' : null),
+      lineCap:'round', interactive:true
+    });
+    line._ped = p;
+    line.bindTooltip(`${p.steps?'Лестница':p.bridge?'Мост':'Пешеходный путь'} · ${Math.round(p.probability*100)}%`, {sticky:true});
+    pedGroup.addLayer(line);
+    pedLayers.push(line);
+  });
+  if (document.getElementById('lyrPed').checked) pedGroup.addTo(map);
+}
+
+function pedPopup(p){
+  const kind = p.steps ? 'Лестница' : p.bridge ? 'Мост' : 'Пешеходный путь';
+  return `<div class="pop">
+    <h3>${p.name ? esc(p.name) : kind}</h3>
+    <p>${kind} · OpenStreetMap</p>
+    <div style="font-size:12px"><b style="color:${COLORS[p.level]}">
+      Риск наледи: ${NAMES[p.level]} · ${Math.round(p.probability*100)}%</b></div>
+    <p style="margin-top:6px">T покрытия ≈ ${p.surface_temp}°C</p>
+    <div style="font-size:12px;line-height:1.5">${esc(p.advice)}</div>
+  </div>`;
+}
+
+function popupHtml(z){
+  return `<div class="pop">
+    <h3>${esc(z.name)}</h3>
+    <p>${esc(z.check)}</p>
+    <div style="font-size:12px"><b style="color:${streetColor(z)}">
+      ${z.status==='confirmed'?'Подтверждённое обледенение':NAMES[z.level]+' риск'} · ${Math.round(z.probability*100)}%</b></div>
+    <p style="margin-top:6px">T покрытия ≈ ${z.surface_temp}°C</p>
+    <div style="font-size:12px;line-height:1.5">${esc(z.advice)}</div>
+    <div class="row">
+      <button class="mini ice" onclick="openReport('${z.id}','ice')">Есть лёд</button>
+      <button class="mini clean" onclick="openReport('${z.id}','cleaned')">Обработано</button>
+    </div>
+  </div>`;
+}
+
+async function load(){
+  const sc = document.getElementById('scenario').value;
+  try{
+    const [r1, r2, r3] = await Promise.all(STATIC_MODE ? [
+      fetch(`api/risk_${sc}_${role}.json`),
+      fetch(`api/roofs_${sc}.json`),
+      fetch(`api/pedways_${sc}_${role}.json`)
+    ] : [
+      fetch(`/api/risk?scenario=${sc}&role=${role}`),
+      fetch(`/api/roofs?scenario=${sc}`),
+      fetch(`/api/pedways?scenario=${sc}&role=${role}`)
+    ]);
+    data = await r1.json();
+    roofs = await r2.json();
+    pedways = await r3.json();
+    if (STATIC_MODE) applyLocalReports();
+    render();
+  }catch(e){
+    toast('Не удалось получить прогноз. Проверьте сервер.');
+  }
+}
+
+function localReports(){
+  try { return JSON.parse(localStorage.getItem('ag_reports') || '[]'); } catch(e) { return []; }
+}
+
+function applyLocalReports(){
+  const rs = localReports();
+  if (!rs.length || !data) return;
+  const last = {};
+  rs.forEach(r => last[r.street_id] = r);
+  data.zones.forEach(z => {
+    const r = last[z.id];
+    if (!r) return;
+    if (r.type === 'ice') {
+      z.status = 'confirmed'; z.probability = Math.max(z.probability, 0.9); z.level = 'high';
+    } else {
+      z.status = 'cleaned'; z.probability = Math.min(z.probability, 0.2); z.level = 'low';
+    }
+  });
+  data.max_probability = Math.max(...data.zones.map(z => z.probability));
+}
+
+function render(){
+  const shed = roofs ? roofs.summary : {avg_cm:0,max_shed:0,high_count:0};
+  const level = data.max_probability>=.65 ? 'Высокий' : data.max_probability>=.35 ? 'Средний' : 'Низкий';
+  document.getElementById('warning').innerHTML = `<span style="font-size:19px">⚠️</span>
+    <div><b>${level} риск.</b> ${esc(data.warning)}
+    ${shed.max_shed>=0.5 ? ` · С крыш возможен сход снега и льда (до ${Math.round(shed.max_shed*100)}%).` : ''}</div>`;
+  document.getElementById('genAt').textContent = (STATIC_MODE?'снимок ':'обновлено ') + data.generated_at;
+  document.getElementById('statusText').textContent = (STATIC_MODE?'демо-снимок · ':'онлайн · ') + data.city.name;
+  const w = data.weather;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="v">${w.temperature.toFixed(1)}°C</div><div class="k">воздух</div></div>
+    <div class="stat"><div class="v">${w.surface_temp.toFixed(1)}°C</div><div class="k">покрытие</div></div>
+    <div class="stat"><div class="v">${w.precipitation.toFixed(1)} мм</div><div class="k">осадки</div></div>
+    <div class="stat"><div class="v">${Math.round(shed.avg_cm)} см</div><div class="k">снег на крышах</div></div>
+    <div class="stat"><div class="v" style="color:${shed.max_shed>=0.65?COLORS.high:shed.max_shed>=0.35?COLORS.medium:COLORS.low}">${Math.round(shed.max_shed*100)}%</div><div class="k">макс. сход с крыш</div></div>
+    <div class="stat"><div class="v">${Math.round(data.max_probability*100)}%</div><div class="k">макс. риск наледи</div></div>`;
+  document.getElementById('adviceBox').innerHTML =
+    `<b>${role==='driver'?'Водителям':'Пешеходам'}:</b> ${esc(data.zones[0]?.advice||'')}<br>
+     <span style="color:var(--muted)">${shed.max_shed>=0.35?'Не проходите близко к стенам и козырькам домов — возможен сход снега.':''}</span>`;
+  document.getElementById('weatherBox').textContent =
+    `Ветер ${w.wind_speed.toFixed(1)} км/ч · облачность ${Math.round(w.cloud_cover)}% · точка росы ${w.dew_point.toFixed(1)}°C · снег за неделю ${w.snow_cm} см`;
+  document.getElementById('weatherBox').textContent +=
+    ` · ${(roofs && roofs.count) || 0} зданий · ${(pedways && pedways.count) || 0} пешеходных путей (лестниц ${(pedways && pedways.steps) || 0}, мостов ${(pedways && pedways.bridges) || 0})`;
+  document.getElementById('staticNote').textContent = STATIC_MODE
+    ? ' Статическая демо-версия для GitHub Pages: данные зафиксированы на момент сборки; живой прогноз — при локальном запуске.'
+    : '';
+
+  drawRoofs();
+  drawPedways();
+  drawStreets(data.zones);
+  renderList();
+
+  const sel = document.getElementById('rStreet');
+  sel.innerHTML = data.zones.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');
+}
+
+function renderList(){
+  const q = (document.getElementById('search').value || '').toLowerCase();
+  const arr = data.zones.filter(z => !q || z.name.toLowerCase().includes(q));
+  document.getElementById('found').textContent = `найдено ${data.zones.length}${q?' / показано '+arr.length:''}`;
+  document.getElementById('list').innerHTML = arr.map(z=>`
+    <div class="item" onclick="focusZone('${z.id}')">
+      <span class="st" style="background:${streetColor(z)};color:${streetColor(z)}"></span>
+      <div><div class="name">${esc(z.name)}</div>
+        <div class="meta">${esc(z.check)} · ${z.status==='confirmed'?'лёд подтверждён':z.status==='cleaned'?'обработано':NAMES[z.level]+' риск'}</div></div>
+      <div class="p">${Math.round(z.probability*100)}%</div>
+    </div>`).join('');
+}
+
+function focusZone(id){
+  const z = data.zones.find(x=>x.id===id);
+  if(!z) return;
+  currentStreetId = id;
+  const target = z.geom && z.geom.length ? z.geom[Math.floor(z.geom.length/2)] : [z.lat,z.lon];
+  map.setView(target, 16, {animate:true});
+  const layer = streetLayerByZone[id];
+  if(layer && layer.openPopup) layer.openPopup(target);
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function openReport(streetId, type){
+  currentStreetId = streetId || (data && data.zones[0]?.id) || '';
+  if(currentStreetId) document.getElementById('rStreet').value = currentStreetId;
+  setType(type||'ice');
+  document.getElementById('modal').classList.add('open');
+}
+function closeReport(){ document.getElementById('modal').classList.remove('open'); }
+function setType(t){
+  rType = t;
+  document.querySelectorAll('#rType button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.type===t);
+    b.classList.toggle('ice', t==='ice' && b.dataset.type==='ice');
+    b.classList.toggle('clean', t==='cleaned' && b.dataset.type==='cleaned');
+  });
+}
+document.querySelectorAll('#rType button').forEach(b=>b.onclick=()=>setType(b.dataset.type));
+document.getElementById('rPhoto').onchange = e=>{
+  const f = e.target.files[0];
+  if(!f){ photoData=null; return; }
+  const rd = new FileReader();
+  rd.onload = ()=> photoData = rd.result;
+  rd.readAsDataURL(f);
+};
+
+async function sendReport(){
+  const body = {
+    street_id: document.getElementById('rStreet').value,
+    type: rType,
+    comment: document.getElementById('rComment').value,
+    photo: photoData
+  };
+  if (STATIC_MODE) {
+    const arr = localReports();
+    arr.push({street_id: body.street_id, type: body.type, comment: body.comment,
+              has_photo: !!body.photo, created_at: new Date().toLocaleString('ru-RU')});
+    try { localStorage.setItem('ag_reports', JSON.stringify(arr.slice(-200))); } catch(e) {}
+    closeReport();
+    document.getElementById('rComment').value='';
+    document.getElementById('rPhoto').value='';
+    photoData=null;
+    toast('Спасибо! Отметка сохранена в этом браузере (демо GitHub Pages).');
+    load();
+    return;
+  }
+  const r = await fetch('/api/reports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok){
+    closeReport();
+    document.getElementById('rComment').value='';
+    document.getElementById('rPhoto').value='';
+    photoData=null;
+    toast(rType==='ice' ? 'Спасибо! Участок отмечен как обледеневший.' : 'Спасибо! Участок отмечен как обработанный.');
+    load();
+  }else{
+    toast('Не удалось отправить. Попробуйте ещё раз.');
+  }
+}
+
+document.getElementById('scenario').onchange = load;
+document.getElementById('search').oninput = renderList;
+document.getElementById('lyrStreets').onchange = e => streetLayers.forEach(l => e.target.checked ? l.addTo(map) : map.removeLayer(l));
+document.getElementById('lyrRoofs').onchange = e => {
+  if (!roofGroup) return;
+  e.target.checked ? roofGroup.addTo(map) : map.removeLayer(roofGroup);
+};
+document.getElementById('lyrPed').onchange = e => {
+  if (!pedGroup) return;
+  e.target.checked ? pedGroup.addTo(map) : map.removeLayer(pedGroup);
+};
+document.querySelectorAll('#roleSeg button').forEach(b=>b.onclick=()=>{
+  role = b.dataset.role;
+  document.querySelectorAll('#roleSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  load();
+});
+
+initMap();
+
+// Поддержка ссылок вида /?scenario=freezing_rain&role=driver (удобно для демо)
+const params = new URLSearchParams(location.search);
+if (params.get('scenario')) document.getElementById('scenario').value = params.get('scenario');
+if (params.get('role') === 'driver') {
+  role = 'driver';
+  document.querySelectorAll('#roleSeg button').forEach(b => b.classList.toggle('on', b.dataset.role === 'driver'));
+}
+
+load();
+if (!STATIC_MODE) setInterval(load, 5*60*1000);
+</script>
+</body>
+</html>

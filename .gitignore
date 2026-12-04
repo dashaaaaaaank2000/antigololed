@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# пользовательские данные и тестовые фото — не публикуем
+data/photos/
+data/reports.json
+data/bot_users.json
+docs/_no_reports.json
+
+# служебное
+*.log
+.DS_Store
+Thumbs.db
