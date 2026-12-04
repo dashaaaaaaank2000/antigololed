@@ -61,54 +61,6 @@
     .wrap{padding:12px 12px 20px}
     .warning{font-size:12.5px;padding:10px 12px}
   }
-  @media (max-width:640px){
-    html,body{overflow-x:hidden}
-    header{padding:9px 12px;gap:9px}
-    .logo{width:32px;height:32px;border-radius:9px;font-size:18px}
-    h1{font-size:15px}
-    .sub{font-size:10px;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .pill{font-size:10.5px;padding:6px 9px;max-width:46vw}
-    .pill #statusText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .wrap{padding:9px 9px calc(18px + env(safe-area-inset-bottom))}
-    .warning{font-size:11.5px;line-height:1.45;padding:9px 11px;border-radius:11px;margin-bottom:10px;gap:8px}
-    .grid{gap:10px}
-    .card{border-radius:13px}
-    .card-head{padding:11px 12px;gap:7px}
-    .card-head h2{font-size:13px}
-    .card-head .hint{font-size:10.5px}
-    .controls{margin-left:0;width:100%;gap:6px}
-    #scenario{flex:1 1 100%;width:100%;font-size:13px;padding:9px 10px}
-    .seg{width:100%}
-    .seg button{flex:1;padding:9px 8px;font-size:12.5px}
-    .layers{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    .layers::-webkit-scrollbar{display:none}
-    .layer{flex:0 0 auto;padding:8px 10px;font-size:11.5px;white-space:nowrap}
-    .layer input{width:15px;height:15px}
-    #map{height:clamp(340px,56dvh,540px);min-height:340px}
-    .legend{left:8px;bottom:8px;padding:7px 10px;font-size:10.5px;line-height:1.55;max-width:calc(100% - 16px)}
-    .legend-head{display:block}
-    .legend:not(.open) .legend-body{display:none}
-    .legend b{font-size:10px}
-    .stats{grid-template-columns:repeat(3,1fr);gap:6px;padding:9px 10px}
-    .stat{padding:7px 8px;border-radius:10px}
-    .stat .v{font-size:14px}
-    .stat .k{font-size:9.5px}
-    .searchbox{padding:9px 12px 0}
-    select,input[type=text],textarea{font-size:16px}
-    .list{max-height:46dvh;padding:6px 6px 10px}
-    .item{padding:11px 9px;gap:9px}
-    .item .name{font-size:13px}
-    .item .meta{font-size:11px}
-    .actions{padding:10px 12px;gap:8px}
-    .btn{min-height:44px;padding:11px 13px;font-size:13px}
-    .foot{font-size:10.5px;margin-top:10px;line-height:1.55}
-    .modal{place-items:end center;padding:0}
-    .sheet{width:100%;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-    .toast{left:9px;right:9px;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateY(90px);text-align:center}
-    .toast.show{transform:translateY(0)}
-    .leaflet-control-zoom a{width:34px;height:34px;line-height:34px;font-size:20px}
-    .leaflet-control-layers{font-size:12px}
-  }
   .legend{position:absolute;left:12px;bottom:12px;z-index:450;background:rgba(13,19,33,.88);
     border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.8;color:var(--muted)}
   .legend-head{display:none;cursor:pointer;font-size:11.5px;font-weight:600;color:var(--text);user-select:none}
@@ -169,12 +121,55 @@
     font-size:13px;transition:.25s;z-index:1100}
   .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
   @media (max-width:640px){
+    html,body{overflow-x:hidden}
+    header{padding:9px 12px;gap:9px}
+    .logo{width:32px;height:32px;border-radius:9px;font-size:18px}
+    h1{font-size:15px}
+    .sub{font-size:10px;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pill{font-size:10.5px;padding:6px 9px;max-width:46vw}
+    .pill #statusText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .wrap{padding:9px 9px calc(18px + env(safe-area-inset-bottom))}
+    .warning{font-size:11.5px;line-height:1.45;padding:9px 11px;border-radius:11px;margin-bottom:10px;gap:8px}
+    .grid{gap:10px}
+    .card{border-radius:13px}
+    .card-head{padding:11px 12px;gap:7px}
+    .card-head h2{font-size:13px}
+    .card-head .hint{font-size:10.5px}
+    .controls{margin-left:0;width:100%;gap:6px}
+    #scenario{flex:1 1 100%;width:100%;font-size:13px;padding:9px 10px}
+    .seg{width:100%}
+    .seg button{flex:1;padding:9px 8px;font-size:12.5px}
+    .layers{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .layers::-webkit-scrollbar{display:none}
+    .layer{flex:0 0 auto;padding:8px 10px;font-size:11.5px;white-space:nowrap}
+    .layer input{width:15px;height:15px}
+    #map{height:clamp(340px,56dvh,540px);min-height:340px}
+    .legend{left:8px;bottom:8px;padding:7px 10px;font-size:10.5px;line-height:1.55;max-width:calc(100% - 16px)}
+    .legend-head{display:block}
+    .legend:not(.open) .legend-body{display:none}
+    .legend.open .legend-body{display:block}
+    .legend b{font-size:10px}
+    .stats{grid-template-columns:repeat(3,1fr);gap:6px;padding:9px 10px}
+    .stat{padding:7px 8px;border-radius:10px}
+    .stat .v{font-size:14px}
+    .stat .k{font-size:9.5px}
+    .searchbox{padding:9px 12px 0}
+    select,input[type=text],textarea{font-size:16px}
+    .list{max-height:46dvh;padding:6px 6px 10px}
+    .item{padding:11px 9px;gap:9px}
+    .item .name{font-size:13px}
+    .item .meta{font-size:11px}
+    .actions{padding:10px 12px;gap:8px}
+    .btn{min-height:44px;padding:11px 13px;font-size:13px}
+    .foot{font-size:10.5px;margin-top:10px;line-height:1.55}
     .modal.open{place-items:end center;padding:0}
     .modal .sheet{width:100%;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;
       padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
     .toast{left:9px;right:9px;bottom:calc(14px + env(safe-area-inset-bottom));
       transform:translateY(90px);text-align:center}
     .toast.show{transform:translateY(0)}
+    .leaflet-control-zoom a{width:34px;height:34px;line-height:34px;font-size:20px}
+    .leaflet-control-layers{font-size:12px}
   }
 </style>
 </head>
