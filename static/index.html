@@ -49,7 +49,18 @@
   .layer{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
     background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
   .layer input{accent-color:var(--blue)}
-  #map{height:560px;width:100%;background:#0b1220}
+  #map{height:clamp(460px,calc(100vh - 300px),820px);width:100%;background:#0b1220}
+  .map-loading{position:absolute;inset:0;display:grid;place-items:center;z-index:460;
+    background:rgba(11,18,32,.72);color:var(--muted);font-size:13px;pointer-events:none;
+    transition:opacity .3s}
+  .map-loading.hide{opacity:0}
+  @media (max-width:980px){
+    #map{height:clamp(380px,62vh,620px);min-height:380px}
+    .list{max-height:260px}
+    header{padding:12px 14px}
+    .wrap{padding:12px 12px 20px}
+    .warning{font-size:12.5px;padding:10px 12px}
+  }
   .legend{position:absolute;left:12px;bottom:12px;z-index:450;background:rgba(13,19,33,.88);
     border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.8;color:var(--muted)}
   .legend b{color:var(--text);font-size:11px}
@@ -150,6 +161,7 @@
       </div>
       <div class="map-shell">
         <div id="map"></div>
+        <div class="map-loading" id="mapLoading">Загружаем карту…</div>
         <div class="legend">
           <div><b>Улицы</b></div>
           <div><span class="line" style="background:var(--red)"></span>высокий риск</div>
@@ -230,9 +242,57 @@ function initMap(){
   map = L.map('map',{zoomControl:true, attributionControl:true, preferCanvas:true}).setView([61.0042,69.0140], 13);
   map.createPane('roofPane'); map.getPane('roofPane').style.zIndex = 395;
   map.createPane('pedPane'); map.getPane('pedPane').style.zIndex = 410;
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19, attribution:'&copy; OpenStreetMap'
+
+  // CARTO тёмная подложка: стабильнее и быстрее, чем tile.openstreetmap.org.
+  const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    subdomains:'abcd', maxZoom:20,
+    attribution:'&copy; OpenStreetMap &copy; CARTO'
   }).addTo(map);
+  const fallback = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png',{
+    maxZoom:19, attribution:'&copy; OpenStreetMap'
+  });
+  let tileErrors = 0, switched = false;
+  carto.on('tileerror', () => {
+    if (switched) return;
+    if (++tileErrors >= 4) {
+      switched = true;
+      map.removeLayer(carto);
+      fallback.addTo(map);
+      toast('Основная подложка недоступна — включена резервная карта OSM.');
+    }
+  });
+  L.control.layers({'Тёмная карта':carto,'Схема OSM':fallback},{},{position:'topright',collapsed:true}).addTo(map);
+
+  // На мелком масштабе рисуем только важные объекты — карта остаётся быстрой.
+  map.on('zoomend', () => {
+    clearTimeout(window._zoomTimer);
+    window._zoomTimer = setTimeout(() => { drawRoofs(); drawPedways(); }, 220);
+  });
+}
+
+function hideMapLoading(){
+  const el = document.getElementById('mapLoading');
+  if (!el) return;
+  el.classList.add('hide');
+  setTimeout(() => el.remove(), 350);
+}
+
+function roofsForZoom(){
+  if (!roofs) return [];
+  const all = roofs.roofs, z = map.getZoom();
+  if (z >= 14) return all;
+  const limit = z >= 13 ? 4000 : 900;
+  const picked = all.filter(r => r.level !== 'low' || (r.area || 0) >= 1200);
+  picked.sort((a,b) => (b.shed - a.shed) || ((b.area || 0) - (a.area || 0)));
+  return picked.slice(0, limit);
+}
+
+function pedwaysForZoom(){
+  if (!pedways) return [];
+  const all = pedways.pedways, z = map.getZoom();
+  if (z >= 14) return all;
+  if (z >= 13) return all.filter(p => p.steps || p.bridge || p.level === 'high');
+  return all.filter(p => p.steps || p.bridge);
 }
 
 function streetColor(z){
@@ -281,20 +341,22 @@ function drawRoofs(){
   if (roofGroup) { map.removeLayer(roofGroup); roofGroup = null; }
   roofLayers = [];
   if (!roofs) return;
+  const items = roofsForZoom();
+  const interactive = map.getZoom() >= 13;
   roofGroup = L.featureGroup();
   roofGroup.on('click', e => {
     const r = e.layer && e.layer._roof;
     if (!r) return;
     L.popup({maxWidth:320}).setLatLng(e.latlng).setContent(roofPopup(r)).openOn(map);
   });
-  roofs.roofs.forEach(r=>{
+  items.forEach(r=>{
     const alpha = Math.min(0.62, 0.10 + r.snow_cm / 50);
     const color = r.level==='high' ? COLORS.high : r.level==='medium' ? COLORS.yellow : '#9fc2ec';
     const poly = L.polygon(r.geom, {
       pane:'roofPane',
       color, weight: r.level==='high' ? 1.8 : r.level==='medium' ? 1.1 : 0.5,
       opacity: r.level==='low' ? 0.35 : 0.85,
-      fillColor:'#dbe9ff', fillOpacity: alpha, interactive:true
+      fillColor:'#dbe9ff', fillOpacity: alpha, interactive:interactive
     });
     poly._roof = r;
     if (r.level !== 'low') {
@@ -324,13 +386,14 @@ function drawPedways(){
   if (pedGroup) { map.removeLayer(pedGroup); pedGroup = null; }
   pedLayers = [];
   if (!pedways) return;
+  const items = pedwaysForZoom();
   pedGroup = L.featureGroup();
   pedGroup.on('click', e => {
     const p = e.layer && e.layer._ped;
     if (!p) return;
     L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(pedPopup(p)).openOn(map);
   });
-  pedways.pedways.forEach(p=>{
+  items.forEach(p=>{
     const color = COLORS[p.level];
     const line = L.polyline(p.geom, {
       pane:'pedPane', color,
@@ -448,6 +511,7 @@ function render(){
   drawPedways();
   drawStreets(data.zones);
   renderList();
+  hideMapLoading();
 
   const sel = document.getElementById('rStreet');
   sel.innerHTML = data.zones.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('');
