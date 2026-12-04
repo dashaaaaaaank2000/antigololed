@@ -206,6 +206,7 @@ class Weather:
     code: int = 0
     time: str = ""
     snow_cm: float = 0.0
+    mode: str = ""
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -225,6 +226,15 @@ def build_zones(weather: Weather, role: str, reports: list[dict] | None = None) 
             weather.temperature, weather.dew_point, weather.precipitation,
             weather.cloud_cover, weather.wind_speed, weather.hour, coef,
         )
+        # При оттепели талая вода замерзает в тени: на спусках у реки,
+        # на мостах и в плохо проветриваемых дворах риск остаётся высоким.
+        if weather.mode == "thaw":
+            if s.get("priority") and (coef >= 1.05 or "спуск" in s["check"].lower()):
+                p = min(0.99, p * 1.62)
+            elif coef >= 1.12:
+                p = min(0.99, p * 1.55)
+            elif "дворовые" in s["check"].lower():
+                p = min(0.99, p * 1.15)
         if s["id"] in cleaned:
             p = min(p, 0.34)
         if s["id"] in confirmed:
@@ -292,6 +302,13 @@ def build_pedways(weather: Weather, role: str) -> list[dict]:
             weather.temperature, weather.dew_point, weather.precipitation,
             weather.cloud_cover, weather.wind_speed, weather.hour, coef,
         )
+        # В оттепель на ступенях и мостиках вода замерзает быстрее открытых тротуаров,
+        # а часть тротуаров в тени домов остаётся обледенелой.
+        if weather.mode == "thaw":
+            if p.get("steps") or p.get("bridge"):
+                prob = min(0.99, prob * 1.45)
+            elif zlib.crc32(str(p.get("id")).encode("utf-8")) % 7 == 0:
+                prob = min(0.99, prob * 1.48)
         lvl = level_of(prob)
         items.append({
             "id": p.get("id"),
