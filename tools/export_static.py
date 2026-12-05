@@ -16,6 +16,8 @@ BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 
 import app.main as m
+from app.satellite import PNG as SAT_PNG, build_cache as build_satellite
+from app.snowpiles import build_snow_piles
 from app.weather import SCENARIOS
 
 DOCS = BASE / "docs"
@@ -47,6 +49,16 @@ def main() -> None:
         dump(API / f"roofs_{sc}.json", m.roofs(sc))
         for role in ROLES:
             dump(API / f"pedways_{sc}_{role}.json", m.pedways(sc, role))
+        dump(API / f"snowpiles_{sc}.json", {
+            "scenario": sc, "count": len(build_snow_piles(sc)),
+            "snowpiles": build_snow_piles(sc),
+        })
+
+    sat = dict(build_satellite())
+    if sat.get("available") and SAT_PNG.exists():
+        shutil.copy2(SAT_PNG, API / "satellite_snow.png")
+        sat["image_url"] = "api/satellite_snow.png"
+    dump(API / "satellite.json", sat)
 
     html = (BASE / "static" / "index.html").read_text(encoding="utf-8")
     marker = '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>'

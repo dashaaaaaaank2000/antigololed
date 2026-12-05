@@ -19,8 +19,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .photo_check import analyze_photo
 from .risk import (STREETS, build_pedways, build_roofs, build_zones, level_of,
                    snow_summary)
+from .satellite import PNG as SATELLITE_PNG, build_cache as satellite_cache
+from .snowpiles import build_snow_piles
 from .weather import CITY, TZ, forecast_summary, get_weather, warning_text
 
 BASE = Path(__file__).resolve().parent.parent
@@ -36,9 +39,12 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 class ReportIn(BaseModel):
     street_id: str
-    type: str = Field(pattern="^(ice|cleaned)$")
+    type: str = Field(pattern="^(ice|cleaned|snow)$")
     comment: str = Field(default="", max_length=300)
     photo: str | None = None  # data:image/...;base64,....
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lon: float | None = Field(default=None, ge=-180, le=180)
+    analysis: dict | None = None  # результат проверки фото на клиенте
 
 
 def _load_reports() -> list[dict]:
@@ -119,12 +125,34 @@ def pedways(scenario: str = "real", role: str = "pedestrian"):
     }
 
 
+@app.get("/api/snowpiles")
+def snowpiles(scenario: str = "real"):
+    items = build_snow_piles(scenario)
+    return {"scenario": scenario, "count": len(items), "snowpiles": items}
+
+
+@app.get("/api/satellite")
+def satellite():
+    meta = dict(satellite_cache())
+    if meta.get("available"):
+        meta["image_url"] = "/api/satellite/image"
+    return meta
+
+
+@app.get("/api/satellite/image")
+def satellite_image():
+    if not SATELLITE_PNG.exists():
+        raise HTTPException(status_code=404, detail="satellite image is not built")
+    return FileResponse(SATELLITE_PNG, media_type="image/png")
+
+
 @app.post("/api/reports")
 def add_report(item: ReportIn):
     if item.street_id not in {s["id"] for s in STREETS}:
         raise HTTPException(status_code=400, detail="unknown street_id")
 
     photo_path = None
+    analysis = item.analysis
     if item.photo:
         m = re.match(r"^data:image/(png|jpe?g|webp);base64,(.+)$", item.photo, re.S)
         if not m:
@@ -137,6 +165,8 @@ def add_report(item: ReportIn):
         (DATA / "photos").mkdir(exist_ok=True)
         (DATA / "photos" / name).write_bytes(raw)
         photo_path = f"/photos/{name}"
+        # Проверяем фото на сервере, не доверяя только клиентской оценке.
+        analysis = analyze_photo(raw)
 
     rec = {
         "id": uuid.uuid4().hex[:10],
@@ -144,6 +174,9 @@ def add_report(item: ReportIn):
         "type": item.type,
         "comment": item.comment.strip(),
         "photo": photo_path,
+        "analysis": analysis,
+        "lat": item.lat,
+        "lon": item.lon,
         "created_at": datetime.now(TZ).strftime("%d.%m.%Y %H:%M"),
     }
     items = _load_reports()

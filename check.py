@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import requests
+from PIL import Image  # noqa: F401  (проверяем, что зависимость установлена)
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
 ROOT = Path(__file__).resolve().parent
@@ -65,8 +66,15 @@ check("Мосты найдены", pd.get("bridges", 0) >= 20, pd.get("bridges")
 check("У путей есть риск наледи", all(0 <= x["probability"] <= 1 for x in pd["pedways"][:50]))
 check("У путей есть геометрия", any(len(x.get("geom", [])) > 1 for x in pd["pedways"][:50]))
 
+# 2d. Демо «мороз»: лопаты там, где нужна уборка снега
+r = requests.get(BASE + "/api/snowpiles?scenario=frost", timeout=20)
+sp = r.json()
+check("Демо «мороз»: завалы снега", r.status_code == 200 and sp.get("count", 0) >= 10, sp.get("count"))
+check("Завалы только в демо «мороз»",
+      requests.get(BASE + "/api/snowpiles?scenario=real", timeout=20).json().get("count") == 0)
+
 # 3. Сценарии риска
-expect = {"freezing_rain": "high", "thaw_freeze": "high", "cold_dry": "low"}
+expect = {"freezing_rain": "high", "thaw_freeze": "high", "frost": "high"}
 for sc, lvl in expect.items():
     r = requests.get(f"{BASE}/api/risk?scenario={sc}&role=pedestrian", timeout=20)
     j = r.json()

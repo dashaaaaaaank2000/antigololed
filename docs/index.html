@@ -96,7 +96,7 @@
   .item .p{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
   .searchbox{padding:10px 14px 0}
   .searchbox input{width:100%}
-  .actions{padding:12px 14px;display:flex;gap:10px;border-top:1px solid var(--line)}
+  .actions{padding:12px 14px;display:flex;gap:10px;border-top:1px solid var(--line);flex-wrap:wrap}
   .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;
     padding:10px 14px;font-size:13px;cursor:pointer;font-weight:600}
   .btn.primary{background:linear-gradient(135deg,var(--blue),var(--blue2));border-color:transparent}
@@ -110,6 +110,37 @@
   .photo-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .photo-meta button{margin-left:auto;background:var(--panel2);border:1px solid var(--line);color:var(--text);
     border-radius:8px;padding:5px 9px;font-size:11px;cursor:pointer}
+  .point-pick{display:flex;align-items:center;gap:8px}
+  .point-pick .btn{flex:0 0 auto;padding:9px 12px;font-size:12px}
+  .point-info{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .point-info.set{color:var(--blue2)}
+  .photo-check{display:none;margin-top:8px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);font-size:11.5px;line-height:1.45}
+  .photo-check.show{display:block}
+  .photo-check b{display:block;font-size:12px;margin-bottom:2px}
+  .photo-check.ice,.photo-check.possible{border-color:rgba(125,225,255,.45)}
+  .photo-check.ice b,.photo-check.possible b{color:var(--blue2)}
+  .photo-check.wet b{color:var(--yellow)}
+  .photo-check.none b{color:var(--green)}
+  .report-pin{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    border:2px solid #fff;color:#fff;font-size:13px;font-weight:800;cursor:pointer;
+    box-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .report-pin.ice{background:linear-gradient(180deg,#ff6b6f,#e63946)}
+  .report-pin.cleaned{background:linear-gradient(180deg,#3ddc97,#1f9d68)}
+  .report-pin.snow{background:linear-gradient(180deg,#8ee3ff,#2d9cdb);color:#06263a}
+  .clean-pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    border:2px solid #fff;color:#06263a;cursor:pointer;
+    background:linear-gradient(180deg,#a9ecff,#38a9e0);
+    box-shadow:0 3px 12px rgba(0,0,0,.45)}
+  .clean-pin.high{background:linear-gradient(180deg,#ffd27a,#f08a24);color:#3a1d00}
+  .clean-pin svg,.report-pin svg{width:17px;height:17px;display:block}
+  .clean-pin-wrap{background:none;border:0}
+  .sat-overlay{filter:saturate(1.15) contrast(1.05)}
+  .pop-photo{width:100%;max-height:170px;object-fit:cover;border-radius:9px;margin:7px 0;border:1px solid var(--line)}
+  .check-badge{display:inline-block;margin:4px 0;padding:4px 8px;border-radius:999px;font-size:11px;
+    background:rgba(125,225,255,.16);border:1px solid rgba(125,225,255,.4);color:var(--blue2)}
+  .check-badge.wet{background:rgba(255,207,92,.16);border-color:rgba(255,207,92,.45);color:var(--yellow)}
+  .check-badge.none{background:rgba(47,196,122,.16);border-color:rgba(47,196,122,.4);color:var(--green)}
   .leaflet-winter-pane{filter:grayscale(.6) brightness(1.42) contrast(.86) sepia(.32) hue-rotate(162deg) saturate(1.5)}
   .winter-haze{position:absolute;inset:0;z-index:350;pointer-events:none;opacity:0;
     transition:opacity .35s;mix-blend-mode:screen;
@@ -137,12 +168,20 @@
   label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
   textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
     color:var(--text);padding:10px;font-size:13px;font-family:inherit;outline:none;resize:vertical;min-height:66px}
-  .chips{display:flex;gap:8px}
-  .chips button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chips button{flex:1 1 30%;min-width:98px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
     border-radius:10px;padding:9px;font-size:12px;cursor:pointer}
   .chips button.on{color:#fff}
   .chips button.on.ice{background:rgba(255,90,95,.25);border-color:var(--red)}
   .chips button.on.clean{background:rgba(47,196,122,.22);border-color:var(--green)}
+  .chips button.on.snow{background:rgba(125,225,255,.2);border-color:var(--blue2)}
+  .sat-swatch{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;
+    background:linear-gradient(90deg,#dbefff,#2d6fb0);vertical-align:middle}
+  .shovel-badge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
+    border-radius:50%;margin-right:5px;vertical-align:-4px;color:#06263a;
+    background:linear-gradient(180deg,#a9ecff,#38a9e0)}
+  .shovel-badge svg{width:12px;height:12px;display:block}
+  .pop p svg{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
   .sheet .actions{padding:14px 0 0;border:0}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);opacity:0;
     background:#1e2a46;border:1px solid var(--line);color:var(--text);padding:11px 16px;border-radius:12px;
@@ -167,8 +206,7 @@
     #scenario{flex:1 1 100%;width:100%;font-size:13px;padding:9px 10px}
     .seg{width:100%}
     .seg button{flex:1;padding:9px 8px;font-size:12.5px}
-    .layers{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    .layers::-webkit-scrollbar{display:none}
+    .layers{flex-wrap:wrap;overflow:visible;width:100%;padding-bottom:2px}
     .lbl-long{display:none}
     .layer{flex:0 0 auto;padding:8px 10px;font-size:11.5px;white-space:nowrap}
     .layer input{width:15px;height:15px}
@@ -235,7 +273,7 @@
             <option value="freezing_rain">Демо: ледяной дождь</option>
             <option value="thaw">Демо: оттепель</option>
             <option value="thaw_freeze">Демо: оттепель → заморозок</option>
-            <option value="cold_dry">Демо: сильный мороз</option>
+            <option value="frost">Демо: мороз</option>
           </select>
           <div class="seg" id="roleSeg">
             <button data-role="pedestrian" class="on">Пешеход</button>
@@ -248,6 +286,8 @@
           <label class="layer"><input type="checkbox" id="lyrStreets" checked> Улицы</label>
           <label class="layer"><input type="checkbox" id="lyrRoofs" checked> Крыши<span class="lbl-long">: снег и сход</span></label>
           <label class="layer"><input type="checkbox" id="lyrPed" checked> Переходы<span class="lbl-long">, лестницы, мосты</span></label>
+          <label class="layer"><input type="checkbox" id="lyrSnow" checked> Уборка<span class="lbl-long">: завалы</span></label>
+          <label class="layer"><input type="checkbox" id="lyrSat" checked> Спутник<span class="lbl-long">: снег</span></label>
         </div>
       </div>
       <div class="map-shell">
@@ -267,6 +307,9 @@
           <div class="legend-roofs"><span class="shed-badge">!</span>высокий риск схода</div>
           <div class="legend-ped" style="margin-top:6px"><b>Пешеходные пути</b></div>
           <div class="legend-ped"><span class="line" style="background:var(--red)"></span>лёд: лестницы, мосты</div>
+          <div style="margin-top:6px"><b>Уборка и спутник</b></div>
+          <div><span class="shovel-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3l6 6"/><path d="M18 6l-8.5 8.5"/><path d="M8.5 14.5l-4.2 4.2a1.5 1.5 0 0 0 0 2.1l1 1a1.5 1.5 0 0 0 2.1 0l4.2-4.2"/><path d="M6 18l3 3"/></svg></span> нужна уборка снега</div>
+          <div><span class="sat-swatch"></span><span id="satLegend">Sentinel-2: снег</span></div>
           </div>
         </div>
       </div>
@@ -280,6 +323,7 @@
         <div class="list" id="list"></div>
         <div class="actions">
           <button class="btn primary" style="flex:1" onclick="openReport(currentStreetId)">Сообщить о состоянии</button>
+          <button class="btn" onclick="startSnowPick()" title="Поставить лопату там, где нужна уборка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px"><path d="M15 3l6 6"/><path d="M18 6l-8.5 8.5"/><path d="M8.5 14.5l-4.2 4.2a1.5 1.5 0 0 0 0 2.1l1 1a1.5 1.5 0 0 0 2.1 0l4.2-4.2"/><path d="M6 18l3 3"/></svg>Завал</button>
           <button class="btn" onclick="load()">Обновить</button>
         </div>
       </section>
@@ -294,7 +338,8 @@
 
   <div class="foot">
     Источники: Open-Meteo (погода), Гидрометцентр (предупреждение о гололедице),
-    OpenStreetMap (улицы и здания). Карта не заменяет официальные предупреждения.<span id="staticNote"></span>
+    OpenStreetMap (улицы и здания), Sentinel-2 / Microsoft Planetary Computer
+    (спутниковая оценка снежного покрова). Карта не заменяет официальные предупреждения.<span id="staticNote"></span>
   </div>
 </div>
 
@@ -303,10 +348,16 @@
     <h3>Сообщить о состоянии участка</h3>
     <label>Улица</label>
     <select id="rStreet" style="width:100%"></select>
+    <label>Точка на карте (необязательно)</label>
+    <div class="point-pick">
+      <button type="button" class="btn" onclick="startPickPoint()">📍 Указать точку</button>
+      <span class="point-info" id="pointInfo">не выбрана — можно отметить всю улицу</span>
+    </div>
     <label>Что наблюдаете</label>
     <div class="chips" id="rType">
       <button data-type="ice" class="on ice">🧊 Есть лёд</button>
       <button data-type="cleaned">✅ Обработано</button>
+      <button data-type="snow">Лопата: завал снега</button>
     </div>
     <label>Комментарий</label>
     <textarea id="rComment" placeholder="Например: обледенение на переходе у остановки"></textarea>
@@ -317,6 +368,7 @@
       <img id="photoImg" alt="Фото участка">
       <div class="photo-meta"><span id="photoName"></span><button type="button" onclick="clearPhoto()">Удалить</button></div>
     </div>
+    <div class="photo-check" id="photoCheck"></div>
     <div class="actions">
       <button class="btn" onclick="closeReport()">Отмена</button>
       <button class="btn primary" style="flex:1" onclick="sendReport()">Отправить</button>
@@ -334,14 +386,18 @@ const NAMES  = {high:'Высокий', medium:'Средний', low:'Низки�
 const ROLE   = {pedestrian:'пешеход', driver:'водитель'};
 const STATIC_MODE = !!window.AG_STATIC;
 let map, streetLayers = [], roofLayers = [], pedLayers = [], data = null, roofs = null, pedways = null;
-let roofGroup = null, pedGroup = null, warnGroup = null;
+let roofGroup = null, pedGroup = null, warnGroup = null, reportGroup = null, snowGroup = null;
+let snowPiles = null, satellite = null, satLayer = null;
 let streetLayerByZone = {};
 let currentStreetId = '', rType = 'ice', role = 'pedestrian', photoData = null;
+let pickedPoint = null, pickingPoint = false, pickType = null, photoCheck = null;
+const SHOVEL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3l6 6"/><path d="M18 6l-8.5 8.5"/><path d="M8.5 14.5l-4.2 4.2a1.5 1.5 0 0 0 0 2.1l1 1a1.5 1.5 0 0 0 2.1 0l4.2-4.2"/><path d="M6 18l3 3"/></svg>';
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 function initMap(){
   map = L.map('map',{zoomControl:true, attributionControl:false, preferCanvas:true}).setView([61.0042,69.0140], 13);
+  map.createPane('satPane'); map.getPane('satPane').style.zIndex = 340;
   map.createPane('roofPane'); map.getPane('roofPane').style.zIndex = 395;
   map.createPane('pedPane'); map.getPane('pedPane').style.zIndex = 410;
   // Отдельные панели для зимней спутниковой подложки: фильтр применяется ко всей панели.
@@ -401,6 +457,25 @@ function initMap(){
   map.on('zoomend', () => {
     clearTimeout(window._zoomTimer);
     window._zoomTimer = setTimeout(() => { drawRoofs(); drawPedways(); }, 220);
+  });
+
+  reportGroup = L.layerGroup().addTo(map);
+  snowGroup = L.layerGroup().addTo(map);
+  map.on('click', (e) => {
+    if (!pickingPoint) return;
+    pickedPoint = [e.latlng.lat, e.latlng.lng];
+    pickingPoint = false;
+    map.getContainer().style.cursor = '';
+    const type = pickType || rType;
+    pickType = null;
+    if (type === 'snow') {
+      const z = nearestZone(pickedPoint[0], pickedPoint[1]);
+      if (z) currentStreetId = z.id;
+    }
+    openReport(currentStreetId, type);
+    toast(type === 'snow'
+      ? 'Точка выбрана. Опишите завал и отправьте — на карте появится лопата.'
+      : 'Точка выбрана. Добавьте фото и отправьте отметку.');
   });
 }
 
@@ -602,6 +677,77 @@ function pedPopup(p){
   </div>`;
 }
 
+function nearestZone(lat, lon){
+  let best = null, bestD = Infinity;
+  (data && data.zones || []).forEach(z => {
+    if (z.lat == null || z.lon == null) return;
+    const dy = z.lat - lat;
+    const dx = (z.lon - lon) * Math.cos(lat * Math.PI / 180);
+    const d = dx*dx + dy*dy;
+    if (d < bestD) { bestD = d; best = z; }
+  });
+  return best;
+}
+
+function snowIcon(p){
+  return L.divIcon({
+    className: 'clean-pin-wrap',
+    html: `<div class="clean-pin ${p.level === 'high' ? 'high' : ''}">${SHOVEL_SVG}</div>`,
+    iconSize: [30, 30], iconAnchor: [15, 15]
+  });
+}
+
+function snowPopup(p){
+  const title = p.name || 'Нужна уборка';
+  return `<div class="pop">
+    <h3>${esc(title)}</h3>
+    <p>${SHOVEL_SVG} Завал снега · нужна уборка</p>
+    <div style="font-size:12px;line-height:1.5">${esc(p.comment || 'Не расчищено')}</div>
+    <p style="margin-top:6px">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p>
+  </div>`;
+}
+
+function drawSnowPiles(){
+  if (snowGroup) map.removeLayer(snowGroup);
+  snowGroup = L.layerGroup();
+  if (!snowPiles) return;
+  (snowPiles.snowpiles || []).forEach(p => {
+    if (p.lat == null || p.lon == null) return;
+    const m = L.marker([p.lat, p.lon], {
+      icon: snowIcon(p), riseOnHover: true,
+      title: p.comment || 'Нужна уборка снега'
+    });
+    m.bindPopup(snowPopup(p), { maxWidth: 300 });
+    snowGroup.addLayer(m);
+  });
+  if (document.getElementById('lyrSnow').checked) snowGroup.addTo(map);
+}
+
+async function loadSatellite(){
+  try {
+    const r = await fetch(STATIC_MODE ? 'api/satellite.json' : '/api/satellite');
+    if (!r.ok) return;
+    satellite = await r.json();
+    const cb = document.getElementById('lyrSat');
+    if (!satellite || !satellite.available || !satellite.image_url) {
+      if (cb) { cb.checked = false; cb.disabled = true; }
+      const lg = document.getElementById('satLegend');
+      if (lg) lg.textContent = 'спутник: нет снимка';
+      return;
+    }
+    if (satLayer) { map.removeLayer(satLayer); satLayer = null; }
+    satLayer = L.imageOverlay(satellite.image_url, satellite.bounds, {
+      opacity: 0.26, pane: 'satPane', interactive: false, className: 'sat-overlay'
+    });
+    if (cb && cb.checked) satLayer.addTo(map);
+    const pct = Math.round((satellite.snow_fraction || 0) * 100);
+    const lg = document.getElementById('satLegend');
+    if (lg) lg.textContent = `Sentinel-2 · ${satellite.date} · снег ${pct}%`;
+    const wb = document.getElementById('weatherBox');
+    if (wb) wb.textContent += ` · спутник: снег ${pct}% (${satellite.date})`;
+  } catch(e) {}
+}
+
 function popupHtml(z){
   return `<div class="pop">
     <h3>${esc(z.name)}</h3>
@@ -620,20 +766,25 @@ function popupHtml(z){
 async function load(){
   const sc = document.getElementById('scenario').value;
   try{
-    const [r1, r2, r3] = await Promise.all(STATIC_MODE ? [
+    const [r1, r2, r3, r4] = await Promise.all(STATIC_MODE ? [
       fetch(`api/risk_${sc}_${role}.json`),
       fetch(`api/roofs_${sc}.json`),
-      fetch(`api/pedways_${sc}_${role}.json`)
+      fetch(`api/pedways_${sc}_${role}.json`),
+      fetch(`api/snowpiles_${sc}.json`)
     ] : [
       fetch(`/api/risk?scenario=${sc}&role=${role}`),
       fetch(`/api/roofs?scenario=${sc}`),
-      fetch(`/api/pedways?scenario=${sc}&role=${role}`)
+      fetch(`/api/pedways?scenario=${sc}&role=${role}`),
+      fetch(`/api/snowpiles?scenario=${sc}`)
     ]);
     data = await r1.json();
     roofs = await r2.json();
     pedways = await r3.json();
+    snowPiles = await r4.json();
     if (STATIC_MODE) applyLocalReports();
     render();
+    loadReportPoints();
+    loadSatellite();
   }catch(e){
     toast('Не удалось получить прогноз. Проверьте сервер.');
   }
@@ -647,25 +798,84 @@ function applyLocalReports(){
   const rs = localReports();
   if (!rs.length || !data) return;
   const last = {};
-  rs.forEach(r => last[r.street_id] = r);
+  rs.forEach(r => { if (r.type === 'ice' || r.type === 'cleaned') last[r.street_id] = r; });
   data.zones.forEach(z => {
     const r = last[z.id];
     if (!r) return;
     if (r.type === 'ice') {
       z.status = 'confirmed'; z.probability = Math.max(z.probability, 0.9); z.level = 'high';
-    } else {
+    } else if (r.type === 'cleaned') {
       z.status = 'cleaned'; z.probability = Math.min(z.probability, 0.2); z.level = 'low';
     }
   });
   data.max_probability = Math.max(...data.zones.map(z => z.probability));
 }
 
+function checkBadge(a){
+  if (!a) return '';
+  const cls = a.kind === 'wet' ? 'wet' : (a.kind === 'none' || a.kind === 'unknown') ? 'none' : '';
+  const conf = Math.round((a.confidence || 0) * 100);
+  return `<div class="check-badge ${cls}">${esc(a.label || 'проверка фото')}${conf ? ' · ' + conf + '%' : ''}</div>`;
+}
+
+function reportPopup(r){
+  const z = data ? data.zones.find(x => x.id === r.street_id) : null;
+  const title = z ? z.name : 'Точка на карте';
+  const kind = r.type === 'ice' ? '🧊 Есть лёд'
+    : r.type === 'cleaned' ? '✅ Обработано'
+    : SHOVEL_SVG + ' Нужна уборка снега';
+  const photo = r.photo ? `<img class="pop-photo" src="${esc(r.photo)}" alt="Фото участка">` : '';
+  return `<div class="pop">
+    <h3>${esc(title)}</h3>
+    <p>${kind} · ${esc(r.created_at || '')}</p>
+    ${photo}
+    ${checkBadge(r.analysis)}
+    <div style="font-size:12px;line-height:1.5;margin-top:4px">${esc(r.comment || 'Без комментария')}</div>
+  </div>`;
+}
+
+function drawReportPoints(items){
+  if (!reportGroup) return;
+  reportGroup.clearLayers();
+  (items || []).forEach(r => {
+    let lat = r.lat, lon = r.lon;
+    if ((lat == null || lon == null) && data) {
+      const z = data.zones.find(x => x.id === r.street_id);
+      if (z) { lat = z.lat; lon = z.lon; }
+    }
+    if (lat == null || lon == null) return;
+    const type = r.type === 'cleaned' ? 'cleaned' : r.type === 'snow' ? 'snow' : 'ice';
+    const pin = type === 'snow' ? SHOVEL_SVG : '📷';
+    const m = L.marker([lat, lon], {
+      icon: L.divIcon({
+        className: 'report-pin-wrap',
+        html: `<div class="report-pin ${type}">${pin}</div>`,
+        iconSize: [26, 26], iconAnchor: [13, 13]
+      }),
+      riseOnHover: true,
+      title: r.comment || (type === 'ice' ? 'Есть лёд' : type === 'snow' ? 'Нужна уборка снега' : 'Обработано')
+    });
+    m.bindPopup(reportPopup(r), { maxWidth: 300 });
+    reportGroup.addLayer(m);
+  });
+}
+
+async function loadReportPoints(){
+  if (STATIC_MODE) { drawReportPoints(localReports()); return; }
+  try {
+    const r = await fetch('/api/reports');
+    drawReportPoints((await r.json()).reports || []);
+  } catch(e) {}
+}
+
 function render(){
   const shed = roofs ? roofs.summary : {avg_cm:0,max_shed:0,high_count:0};
   const level = data.max_probability>=.65 ? 'Высокий' : data.max_probability>=.35 ? 'Средний' : 'Низкий';
+  const snowCount = (snowPiles && snowPiles.snowpiles || []).length;
   document.getElementById('warning').innerHTML = `<span style="font-size:19px">⚠️</span>
     <div><b>${level} риск.</b> ${esc(data.warning)}
-    ${shed.max_shed>=0.5 ? ` · С крыш возможен сход снега и льда (до ${Math.round(shed.max_shed*100)}%).` : ''}</div>`;
+    ${shed.max_shed>=0.5 ? ` · С крыш возможен сход снега и льда (до ${Math.round(shed.max_shed*100)}%).` : ''}
+    ${snowCount ? ` · На карте отмечены завалы снега: ${snowCount}.` : ''}</div>`;
   document.getElementById('genAt').textContent = (STATIC_MODE?'снимок ':'обновлено ') + data.generated_at;
   const cityLabel = window.innerWidth <= 640 ? 'ХМ' : data.city.name;
   document.getElementById('statusText').textContent = (STATIC_MODE?'демо · ':'онлайн · ') + cityLabel;
@@ -684,12 +894,14 @@ function render(){
     `Ветер ${w.wind_speed.toFixed(1)} км/ч · облачность ${Math.round(w.cloud_cover)}% · точка росы ${w.dew_point.toFixed(1)}°C · снег за неделю ${w.snow_cm} см`;
   document.getElementById('weatherBox').textContent +=
     ` · ${(roofs && roofs.count) || 0} зданий · ${(pedways && pedways.count) || 0} пешеходных путей (лестниц ${(pedways && pedways.steps) || 0}, мостов ${(pedways && pedways.bridges) || 0})`;
+  if (snowCount) document.getElementById('weatherBox').textContent += ` · завалов: ${snowCount} (демо)`;
   document.getElementById('staticNote').textContent = STATIC_MODE
     ? ' Статическая демо-версия для GitHub Pages: данные зафиксированы на момент сборки; живой прогноз — при локальном запуске.'
     : '';
 
   drawRoofs();
   drawPedways();
+  drawSnowPiles();
   drawStreets(data.zones);
   renderList();
   hideMapLoading();
@@ -731,58 +943,186 @@ function openReport(streetId, type){
   currentStreetId = streetId || (data && data.zones[0]?.id) || '';
   if(currentStreetId) document.getElementById('rStreet').value = currentStreetId;
   setType(type||'ice');
+  updatePointInfo();
   document.getElementById('modal').classList.add('open');
 }
-function closeReport(){ document.getElementById('modal').classList.remove('open'); clearPhoto(); }
+function closeReport(){
+  document.getElementById('modal').classList.remove('open');
+  pickingPoint = false;
+  pickType = null;
+  pickedPoint = null;
+  if (map) map.getContainer().style.cursor = '';
+  clearPhoto();
+}
+function updatePointInfo(){
+  const el = document.getElementById('pointInfo');
+  if (!el) return;
+  if (pickedPoint) {
+    el.textContent = pickedPoint[0].toFixed(5) + ', ' + pickedPoint[1].toFixed(5);
+    el.classList.add('set');
+  } else {
+    el.textContent = 'не выбрана — можно отметить всю улицу';
+    el.classList.remove('set');
+  }
+}
+function startPickPoint(){
+  pickingPoint = true;
+  pickType = rType;
+  // Не закрываем через closeReport(), чтобы не сбросить уже выбранное фото.
+  document.getElementById('modal').classList.remove('open');
+  if (map) map.getContainer().style.cursor = 'crosshair';
+  toast('Нажмите на карту, чтобы поставить точку.');
+}
+function startSnowPick(){
+  pickingPoint = true;
+  pickType = 'snow';
+  pickedPoint = null;
+  document.getElementById('modal').classList.remove('open');
+  if (map) map.getContainer().style.cursor = 'crosshair';
+  toast('Нажмите на карту там, где нужна уборка снега.');
+}
 function setType(t){
   rType = t;
   document.querySelectorAll('#rType button').forEach(b=>{
     b.classList.toggle('on', b.dataset.type===t);
     b.classList.toggle('ice', t==='ice' && b.dataset.type==='ice');
     b.classList.toggle('clean', t==='cleaned' && b.dataset.type==='cleaned');
+    b.classList.toggle('snow', t==='snow' && b.dataset.type==='snow');
   });
+  const c = document.getElementById('rComment');
+  if (c) c.placeholder = t === 'snow'
+    ? 'Например: завал у перехода, не пройти к остановке'
+    : 'Например: обледенение на переходе у остановки';
 }
 document.querySelectorAll('#rType button').forEach(b=>b.onclick=()=>setType(b.dataset.type));
 const photoInput = document.getElementById('rPhoto');
+function renderPhotoCheck(){
+  const el = document.getElementById('photoCheck');
+  if (!el) return;
+  if (!photoCheck) { el.className = 'photo-check'; el.innerHTML = ''; return; }
+  el.className = 'photo-check show ' + (photoCheck.kind || 'unknown');
+  el.innerHTML = `<b>${esc(photoCheck.label)} · ${Math.round((photoCheck.confidence || 0) * 100)}%</b>
+    <span>${esc(photoCheck.note || '')}</span>`;
+}
 function clearPhoto(){
   photoData = null;
+  photoCheck = null;
   if (photoInput) photoInput.value = '';
   document.getElementById('photoPreview').classList.remove('show');
   document.getElementById('photoImg').removeAttribute('src');
   document.getElementById('photoName').textContent = '';
+  renderPhotoCheck();
   const b = document.getElementById('rPhotoBtn');
   if (b) b.textContent = '📷 Добавить фото';
+}
+// Сжимаем фото для карты и localStorage: 720 px по длинной стороне.
+function compressPhoto(dataUrl, max = 720, quality = 0.68){
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * k));
+      c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+// Эвристика по цветам: светлые малонасыщенные участки — лёд/снег,
+// голубоватые блики — лёд, тёмное покрытие — мокрый асфальт.
+function analysePhoto(dataUrl){
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 96; c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, 96, 96);
+      let icy = 0, blue = 0, dark = 0, bright = 0, n = 0;
+      let d;
+      try { d = ctx.getImageData(0, 0, 96, 96).data; } catch(e) { resolve(null); return; }
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, g = d[i+1] / 255, b = d[i+2] / 255;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        const v = mx, s = mx ? (mx - mn) / mx : 0;
+        let h = 0;
+        if (mx !== mn) {
+          const dd = mx - mn;
+          if (mx === r) h = ((g - b) / dd) % 6;
+          else if (mx === g) h = (b - r) / dd + 2;
+          else h = (r - g) / dd + 4;
+          h *= 60; if (h < 0) h += 360;
+        }
+        bright += v; n++;
+        if (v >= 0.57 && s <= 0.22) icy++;
+        if (h >= 115 && h <= 185 && s <= 0.47 && v >= 0.47) blue++;
+        if (v <= 0.31) dark++;
+      }
+      const icyRatio = icy / n, blueRatio = blue / n, darkRatio = dark / n;
+      const brightness = bright / n;
+      const score = Math.max(0, Math.min(1, 0.62 * icyRatio + 0.28 * blueRatio + 0.10 * brightness));
+      let out;
+      if (score >= 0.42) out = {kind:'ice', label:'похоже на лёд или снег', confidence:Math.min(.92,.45+score*.55), note:'Светлые участки занимают заметную часть кадра — проверьте кромку и блеск.'};
+      else if (score >= 0.24) out = {kind:'possible', label:'возможно лёд или снег', confidence:Math.min(.7,.3+score*.5), note:'Есть светлые участки, но по фото однозначно не определить.'};
+      else if (darkRatio >= 0.38 && brightness <= 0.42) out = {kind:'wet', label:'похоже на мокрый асфальт', confidence:Math.min(.7,.35+darkRatio*.35), note:'Тёмное покрытие без выраженного блеска — скорее вода, чем лёд.'};
+      else out = {kind:'none', label:'лёд не распознан', confidence:Math.min(.65,.25+(1-score)*.4), note:'Признаков льда и снега на снимке мало.'};
+      out.icy_ratio = Math.round(icyRatio * 100) / 100;
+      out.dark_ratio = Math.round(darkRatio * 100) / 100;
+      resolve(out);
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
 }
 photoInput.onchange = e=>{
   const f = e.target.files[0];
   if(!f){ clearPhoto(); return; }
   if (f.size > 8*1024*1024){ toast('Фото больше 8 МБ — выберите файл меньше.'); clearPhoto(); return; }
   const rd = new FileReader();
-  rd.onload = ()=>{
-    photoData = rd.result;
-    document.getElementById('photoImg').src = photoData;
+  rd.onload = async ()=>{
+    const compact = await compressPhoto(rd.result);
+    photoData = compact;
+    document.getElementById('photoImg').src = compact;
     document.getElementById('photoName').textContent = f.name;
     document.getElementById('photoPreview').classList.add('show');
     document.getElementById('rPhotoBtn').textContent = '📷 Заменить фото';
+    photoCheck = await analysePhoto(compact);
+    renderPhotoCheck();
   };
   rd.readAsDataURL(f);
 };
+function saveLocalReports(list){
+  let arr = list.slice(-30);
+  while (arr.length) {
+    try { localStorage.setItem('ag_reports', JSON.stringify(arr)); return; }
+    catch(e) { arr = arr.slice(1); }
+  }
+}
 
 async function sendReport(){
   const body = {
     street_id: document.getElementById('rStreet').value,
     type: rType,
     comment: document.getElementById('rComment').value,
-    photo: photoData
+    photo: photoData,
+    lat: pickedPoint ? pickedPoint[0] : null,
+    lon: pickedPoint ? pickedPoint[1] : null,
+    analysis: photoCheck
   };
   if (STATIC_MODE) {
     const arr = localReports();
     arr.push({street_id: body.street_id, type: body.type, comment: body.comment,
+              photo: body.photo, analysis: body.analysis, lat: body.lat, lon: body.lon,
               has_photo: !!body.photo, created_at: new Date().toLocaleString('ru-RU')});
-    try { localStorage.setItem('ag_reports', JSON.stringify(arr.slice(-200))); } catch(e) {}
+    saveLocalReports(arr);
     closeReport();
     document.getElementById('rComment').value='';
-    toast('Спасибо! Отметка сохранена в этом браузере (демо GitHub Pages).');
+    toast(body.type === 'snow'
+      ? 'Спасибо! Место уборки отмечено лопатой.'
+      : 'Спасибо! Отметка и фото сохранены в этом браузере.');
     load();
     return;
   }
@@ -790,7 +1130,9 @@ async function sendReport(){
   if(r.ok){
     closeReport();
     document.getElementById('rComment').value='';
-    toast(rType==='ice' ? 'Спасибо! Участок отмечен как обледеневший.' : 'Спасибо! Участок отмечен как обработанный.');
+    toast(body.type === 'snow' ? 'Спасибо! Место уборки отмечено лопатой.'
+      : body.type === 'ice' ? 'Спасибо! Участок отмечен как обледеневший.'
+      : 'Спасибо! Участок отмечен как обработанный.');
     load();
   }else{
     toast('Не удалось отправить. Попробуйте ещё раз.');
@@ -807,6 +1149,14 @@ document.getElementById('lyrRoofs').onchange = e => {
 document.getElementById('lyrPed').onchange = e => {
   if (!pedGroup) return;
   e.target.checked ? pedGroup.addTo(map) : map.removeLayer(pedGroup);
+};
+document.getElementById('lyrSnow').onchange = e => {
+  if (!snowGroup) return;
+  e.target.checked ? snowGroup.addTo(map) : map.removeLayer(snowGroup);
+};
+document.getElementById('lyrSat').onchange = e => {
+  if (!satLayer) return;
+  e.target.checked ? satLayer.addTo(map) : map.removeLayer(satLayer);
 };
 // Пешеходу — крыши и пешеходные пути; водителю — дороги и крыши (чтобы не парковаться под сходом снега).
 function setRoleLayers(r){
