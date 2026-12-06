@@ -54,6 +54,54 @@
     background:rgba(11,18,32,.72);color:var(--muted);font-size:13px;pointer-events:none;
     transition:opacity .3s}
   .map-loading.hide{opacity:0}
+  .map-hint{position:absolute;right:10px;bottom:10px;z-index:440;pointer-events:none;
+    background:rgba(13,19,33,.72);border:1px solid var(--line);border-radius:8px;
+    padding:5px 8px;font-size:10.5px;color:var(--muted);max-width:220px;line-height:1.35}
+  .nearby{display:none;padding:12px 14px;border-top:1px solid var(--line);font-size:12px}
+  .nearby.show{display:block}
+  .nearby-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .nearby-head b{font-size:13px}
+  .nearby-head .close{margin-left:auto;background:transparent;border:0;color:var(--muted);
+    font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
+  .nearby-sub{color:var(--muted);font-size:11.5px;line-height:1.45;margin-bottom:8px}
+  .nearby-list{display:flex;flex-direction:column;gap:6px}
+  .nearby-item{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;
+    background:var(--panel2);border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--text)}
+  .nearby-item:hover{border-color:rgba(125,225,255,.4)}
+  .nearby-item .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .nearby-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nearby-item .ds{color:var(--muted);font-size:11px;white-space:nowrap}
+  .nearby-empty{color:var(--green);font-size:12px}
+  .quick{min-width:220px}
+  .quick b{display:block;font-size:13px;margin-bottom:7px}
+  .quick-btns{display:flex;gap:6px}
+  .quick-btns .mini{flex:1;font-size:11px;padding:8px 6px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);cursor:pointer}
+  .quick-btns .mini.ice{background:rgba(255,90,95,.18);border-color:rgba(255,90,95,.5)}
+  .quick-btns .mini.snow{background:rgba(125,225,255,.16);border-color:rgba(125,225,255,.45)}
+  .quick-btns .mini.clean{background:rgba(47,196,122,.16);border-color:rgba(47,196,122,.45)}
+  .quick-note{color:var(--muted);font-size:10.5px;line-height:1.4;margin-top:6px}
+  .me-pin{width:18px;height:18px;border-radius:50%;background:#3ea6ff;border:3px solid #fff;
+    box-shadow:0 0 0 6px rgba(62,166,255,.25),0 2px 10px rgba(0,0,0,.5)}
+  .quick-sheet{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:1200;
+    width:min(360px,calc(100vw - 24px));background:var(--panel);border:1px solid rgba(125,225,255,.35);
+    border-radius:14px;padding:12px 13px;box-shadow:0 18px 44px rgba(0,0,0,.55);
+    transition:transform .22s ease;pointer-events:none}
+  .quick-sheet.open{transform:translate(-50%,0);pointer-events:auto}
+  .quick-sheet .qs-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .quick-sheet .qs-head b{font-size:13px}
+  .quick-sheet .qs-head .close{margin-left:auto;background:transparent;border:0;color:var(--muted);
+    font-size:19px;line-height:1;cursor:pointer;padding:2px 4px}
+  .quick-sheet .qs-where{color:var(--muted);font-size:11.5px;margin-bottom:9px;line-height:1.4;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .quick-sheet .qs-btns{display:flex;gap:6px}
+  .quick-sheet .qs-btns button{flex:1;font-size:11.5px;padding:10px 6px;border-radius:9px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:4px}
+  .quick-sheet .qs-btns button.ice{background:rgba(255,90,95,.18);border-color:rgba(255,90,95,.5)}
+  .quick-sheet .qs-btns button.snow{background:rgba(125,225,255,.16);border-color:rgba(125,225,255,.45)}
+  .quick-sheet .qs-btns button.clean{background:rgba(47,196,122,.16);border-color:rgba(47,196,122,.45)}
+  .quick-sheet .qs-btns svg{width:17px;height:17px}
   @media (max-width:980px){
     #map{height:clamp(380px,62vh,620px);height:clamp(380px,62dvh,620px);min-height:380px}
     .list{max-height:260px}
@@ -216,6 +264,8 @@
     .legend:not(.open) .legend-body{display:none}
     .legend.open .legend-body{display:block}
     .legend b{font-size:10px}
+    .map-hint{font-size:9.5px;right:6px;bottom:6px;max-width:150px;padding:4px 6px}
+    .nearby{padding:10px 11px}
     .stats{grid-template-columns:repeat(3,1fr);gap:6px;padding:9px 10px}
     .stat{padding:7px 8px;border-radius:10px}
     .stat .v{font-size:14px}
@@ -294,6 +344,7 @@
         <div id="map"></div>
         <div class="winter-haze" id="winterHaze"></div>
         <div class="map-loading" id="mapLoading">Загружаем карту…</div>
+        <div class="map-hint">Долгое нажатие<span class="lbl-long"> / ПКМ</span> — быстрая отметка</div>
         <div class="legend" id="legend">
           <div class="legend-head" onclick="document.getElementById('legend').classList.toggle('open')">Легенда ▾</div>
           <div class="legend-body">
@@ -314,6 +365,7 @@
         </div>
       </div>
       <div class="stats" id="stats"></div>
+      <div class="nearby" id="nearby"></div>
     </section>
 
     <aside style="display:flex;flex-direction:column;gap:16px">
@@ -323,6 +375,7 @@
         <div class="list" id="list"></div>
         <div class="actions">
           <button class="btn primary" style="flex:1" onclick="openReport(currentStreetId)">Сообщить о состоянии</button>
+          <button class="btn" onclick="locateMe()" id="locBtn">📍 Где я</button>
           <button class="btn" onclick="startSnowPick()" title="Поставить лопату там, где нужна уборка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px"><path d="M15 3l6 6"/><path d="M18 6l-8.5 8.5"/><path d="M8.5 14.5l-4.2 4.2a1.5 1.5 0 0 0 0 2.1l1 1a1.5 1.5 0 0 0 2.1 0l4.2-4.2"/><path d="M6 18l3 3"/></svg>Завал</button>
           <button class="btn" onclick="load()">Обновить</button>
         </div>
@@ -376,6 +429,17 @@
   </div>
 </div>
 
+<div class="quick-sheet" id="quickSheet" aria-hidden="true">
+  <div class="qs-head"><b>Быстрая отметка</b>
+    <button class="close" type="button" onclick="hideQuickActions()" aria-label="Закрыть">×</button></div>
+  <div class="qs-where" id="quickWhere"></div>
+  <div class="qs-btns">
+    <button type="button" class="ice" onclick="quickSave('ice')">🧊<span>Есть лёд</span></button>
+    <button type="button" class="snow" onclick="quickSave('snow')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3l6 6"/><path d="M18 6l-8.5 8.5"/><path d="M8.5 14.5l-4.2 4.2a1.5 1.5 0 0 0 0 2.1l1 1a1.5 1.5 0 0 0 2.1 0l4.2-4.2"/><path d="M6 18l3 3"/></svg><span>Завал</span></button>
+    <button type="button" class="clean" onclick="quickSave('cleaned')">✅<span>Убрано</span></button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -386,8 +450,10 @@ const NAMES  = {high:'Высокий', medium:'Средний', low:'Низки�
 const ROLE   = {pedestrian:'пешеход', driver:'водитель'};
 const STATIC_MODE = !!window.AG_STATIC;
 let map, streetLayers = [], roofLayers = [], pedLayers = [], data = null, roofs = null, pedways = null;
-let roofGroup = null, pedGroup = null, warnGroup = null, reportGroup = null, snowGroup = null;
+let roofGroup = null, pedGroup = null, warnGroup = null, reportGroup = null, snowGroup = null, userGroup = null;
 let snowPiles = null, satellite = null, satLayer = null;
+let nearbyItems = [], locating = false;
+let quickPoint = null, longPressAt = 0;
 let streetLayerByZone = {};
 let currentStreetId = '', rType = 'ice', role = 'pedestrian', photoData = null;
 let pickedPoint = null, pickingPoint = false, pickType = null, photoCheck = null;
@@ -461,7 +527,39 @@ function initMap(){
 
   reportGroup = L.layerGroup().addTo(map);
   snowGroup = L.layerGroup().addTo(map);
+  userGroup = L.layerGroup().addTo(map);
+  map.on('contextmenu', (e) => {
+    if (pickingPoint) return;
+    openQuickActions(e.latlng);
+  });
+  // Долгое нажатие на телефоне: без формы, сразу три быстрых действия.
+  const box = map.getContainer();
+  let pressTimer = null, pressStart = null;
+  const cancelPress = () => { clearTimeout(pressTimer); pressStart = null; };
+  box.addEventListener('touchstart', (e) => {
+    if (pickingPoint || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    pressStart = {x: t.clientX, y: t.clientY};
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      if (!pressStart) return;
+      const r = box.getBoundingClientRect();
+      const pt = map.containerPointToLatLng(L.point(pressStart.x - r.left, pressStart.y - r.top));
+      longPressAt = Date.now();
+      openQuickActions(pt);
+      if (navigator.vibrate) navigator.vibrate(25);
+      pressStart = null;
+    }, 600);
+  }, {passive: true});
+  box.addEventListener('touchmove', (e) => {
+    if (!pressStart) return;
+    const t = e.touches[0];
+    if (Math.hypot(t.clientX - pressStart.x, t.clientY - pressStart.y) > 12) cancelPress();
+  }, {passive: true});
+  box.addEventListener('touchend', cancelPress);
+  box.addEventListener('touchcancel', cancelPress);
   map.on('click', (e) => {
+    if (Date.now() - longPressAt < 900) return;
     if (!pickingPoint) return;
     pickedPoint = [e.latlng.lat, e.latlng.lng];
     pickingPoint = false;
@@ -689,6 +787,100 @@ function nearestZone(lat, lon){
   return best;
 }
 
+function distanceM(lat1, lon1, lat2, lon2){
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+  const a = Math.sin(dLat/2) ** 2 +
+    Math.cos(lat1*rad) * Math.cos(lat2*rad) * Math.sin(dLon/2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+function pileKey(lat, lon){ return lat.toFixed(5) + ',' + lon.toFixed(5); }
+function cleanedPileKeys(){
+  try { return new Set(JSON.parse(localStorage.getItem('ag_piles_done') || '[]')); }
+  catch(e) { return new Set(); }
+}
+function isPileDone(p){ return cleanedPileKeys().has(pileKey(p.lat, p.lon)); }
+function markPileDone(lat, lon){
+  const arr = Array.from(cleanedPileKeys());
+  const key = pileKey(lat, lon);
+  if (!arr.includes(key)) arr.push(key);
+  try { localStorage.setItem('ag_piles_done', JSON.stringify(arr.slice(-200))); } catch(e) {}
+  drawSnowPiles();
+  updatePileCounters();
+  refreshPileNote();
+}
+
+function refreshPileNote(){
+  const {total, left} = updatePileCounters();
+  const el = document.getElementById('pileNote');
+  if (!el || !total) return;
+  el.textContent = left
+    ? `Завалы снега: осталось ${left} из ${total}.`
+    : `Все завалы убраны (${total}).`;
+}
+
+function openQuickActions(latlng){
+  quickPoint = latlng;
+  const z = nearestZone(latlng.lat, latlng.lng);
+  const where = document.getElementById('quickWhere');
+  if (where) where.textContent = z
+    ? z.name + ' · ' + latlng.lat.toFixed(5) + ', ' + latlng.lng.toFixed(5)
+    : latlng.lat.toFixed(5) + ', ' + latlng.lng.toFixed(5);
+  const sheet = document.getElementById('quickSheet');
+  if (sheet) { sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); }
+}
+function hideQuickActions(){
+  const sheet = document.getElementById('quickSheet');
+  if (sheet) { sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); }
+  quickPoint = null;
+}
+
+function quickSave(type){
+  if (!quickPoint || !data) { hideQuickActions(); return; }
+  const lat = quickPoint.lat, lon = quickPoint.lng;
+  const z = nearestZone(lat, lon);
+  const streetId = z ? z.id : (data.zones[0] ? data.zones[0].id : '');
+  hideQuickActions();
+  const rec = {
+    street_id: streetId, type, comment: '', photo: null, analysis: null,
+    lat, lon, has_photo: false, created_at: new Date().toLocaleString('ru-RU')
+  };
+  if (type === 'cleaned') {
+    const piles = (snowPiles && snowPiles.snowpiles) || [];
+    const near = piles.find(p => p.lat != null && !isPileDone(p) &&
+      distanceM(lat, lon, p.lat, p.lon) <= 45);
+    if (near) markPileDone(near.lat, near.lon);
+  }
+  if (STATIC_MODE) {
+    const arr = localReports();
+    arr.push(rec);
+    saveLocalReports(arr);
+    toast(type === 'ice' ? 'Отмечено: здесь лёд.'
+      : type === 'snow' ? 'Лопата поставлена — нужна уборка.'
+      : 'Отмечено как убранное.');
+    load();
+    return;
+  }
+  fetch('/api/reports', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(rec)})
+    .then(r => {
+      if (!r.ok) throw new Error('bad');
+      toast(type === 'ice' ? 'Отмечено: здесь лёд.'
+        : type === 'snow' ? 'Лопата поставлена — нужна уборка.'
+        : 'Отмечено как убранное.');
+      loadReportPoints();
+      load();
+    })
+    .catch(() => toast('Не удалось отправить отметку.'));
+}
+
+function updatePileCounters(){
+  const piles = (snowPiles && snowPiles.snowpiles) || [];
+  const done = cleanedPileKeys();
+  const left = piles.filter(p => !done.has(pileKey(p.lat, p.lon))).length;
+  return {total: piles.length, left};
+}
+
 function snowIcon(p){
   return L.divIcon({
     className: 'clean-pin-wrap',
@@ -704,6 +896,9 @@ function snowPopup(p){
     <p>${SHOVEL_SVG} Завал снега · нужна уборка</p>
     <div style="font-size:12px;line-height:1.5">${esc(p.comment || 'Не расчищено')}</div>
     <p style="margin-top:6px">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p>
+    <div class="row">
+      <button class="mini clean" onclick="markPileDone(${p.lat},${p.lon});toast('Убрано — лопата снята с карты.');map.closePopup();">✅ Уже убрано</button>
+    </div>
   </div>`;
 }
 
@@ -711,8 +906,10 @@ function drawSnowPiles(){
   if (snowGroup) map.removeLayer(snowGroup);
   snowGroup = L.layerGroup();
   if (!snowPiles) return;
+  const done = cleanedPileKeys();
   (snowPiles.snowpiles || []).forEach(p => {
     if (p.lat == null || p.lon == null) return;
+    if (done.has(pileKey(p.lat, p.lon))) return;
     const m = L.marker([p.lat, p.lon], {
       icon: snowIcon(p), riseOnHover: true,
       title: p.comment || 'Нужна уборка снега'
@@ -871,11 +1068,12 @@ async function loadReportPoints(){
 function render(){
   const shed = roofs ? roofs.summary : {avg_cm:0,max_shed:0,high_count:0};
   const level = data.max_probability>=.65 ? 'Высокий' : data.max_probability>=.35 ? 'Средний' : 'Низкий';
-  const snowCount = (snowPiles && snowPiles.snowpiles || []).length;
+  const piles = updatePileCounters();
+  const snowCount = piles.total, snowLeft = piles.left;
   document.getElementById('warning').innerHTML = `<span style="font-size:19px">⚠️</span>
     <div><b>${level} риск.</b> ${esc(data.warning)}
     ${shed.max_shed>=0.5 ? ` · С крыш возможен сход снега и льда (до ${Math.round(shed.max_shed*100)}%).` : ''}
-    ${snowCount ? ` · На карте отмечены завалы снега: ${snowCount}.` : ''}</div>`;
+    ${snowCount ? ` · <span id="pileNote">Завалы снега: осталось ${snowLeft} из ${snowCount}.</span>` : ''}</div>`;
   document.getElementById('genAt').textContent = (STATIC_MODE?'снимок ':'обновлено ') + data.generated_at;
   const cityLabel = window.innerWidth <= 640 ? 'ХМ' : data.city.name;
   document.getElementById('statusText').textContent = (STATIC_MODE?'демо · ':'онлайн · ') + cityLabel;
@@ -894,7 +1092,7 @@ function render(){
     `Ветер ${w.wind_speed.toFixed(1)} км/ч · облачность ${Math.round(w.cloud_cover)}% · точка росы ${w.dew_point.toFixed(1)}°C · снег за неделю ${w.snow_cm} см`;
   document.getElementById('weatherBox').textContent +=
     ` · ${(roofs && roofs.count) || 0} зданий · ${(pedways && pedways.count) || 0} пешеходных путей (лестниц ${(pedways && pedways.steps) || 0}, мостов ${(pedways && pedways.bridges) || 0})`;
-  if (snowCount) document.getElementById('weatherBox').textContent += ` · завалов: ${snowCount} (демо)`;
+  if (snowCount) document.getElementById('weatherBox').textContent += ` · завалов: ${snowLeft} из ${snowCount}`;
   document.getElementById('staticNote').textContent = STATIC_MODE
     ? ' Статическая демо-версия для GitHub Pages: данные зафиксированы на момент сборки; живой прогноз — при локальном запуске.'
     : '';
@@ -931,6 +1129,94 @@ function focusZone(id){
   map.setView(target, 16, {animate:true});
   const layer = streetLayerByZone[id];
   if(layer && layer.openPopup) layer.openPopup(target);
+}
+
+function locateMe(){
+  if (locating || !map) return;
+  locating = true;
+  const btn = document.getElementById('locBtn');
+  const old = btn ? btn.innerHTML : '';
+  if (btn) btn.textContent = '… ищу';
+  const finish = (lat, lon, approx, acc) => {
+    locating = false;
+    if (btn) btn.innerHTML = old;
+    userGroup.clearLayers();
+    L.marker([lat, lon], {
+      icon: L.divIcon({className: 'me-pin-wrap', html: '<div class="me-pin"></div>',
+        iconSize: [18, 18], iconAnchor: [9, 9]}),
+      interactive: false
+    }).addTo(userGroup);
+    map.setView([lat, lon], Math.max(map.getZoom(), 16), {animate: true});
+    renderNearby(lat, lon, approx, acc);
+    toast(approx ? 'Геолокация недоступна — показываю район центра карты.'
+      : 'Показаны опасные места рядом с вами.');
+  };
+  if (!navigator.geolocation) {
+    const c = map.getCenter(); finish(c.lat, c.lng, true, null); return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    p => finish(p.coords.latitude, p.coords.longitude, false, p.coords.accuracy),
+    () => { const c = map.getCenter(); finish(c.lat, c.lng, true, null); },
+    {enableHighAccuracy: true, timeout: 8000, maximumAge: 60000}
+  );
+}
+
+function renderNearby(lat, lon, approx, acc){
+  const R = 300;
+  nearbyItems = [];
+  (data && data.zones || []).forEach(z => {
+    if (z.lat == null || z.lon == null || z.probability < 0.35) return;
+    const d = distanceM(lat, lon, z.lat, z.lon);
+    if (d <= R) nearbyItems.push({
+      kind: 'zone', id: z.id, name: z.name, dist: d,
+      color: streetColor(z), note: z.status === 'confirmed' ? 'лёд подтверждён'
+        : z.status === 'cleaned' ? 'обработано' : NAMES[z.level] + ' риск'
+    });
+  });
+  const done = cleanedPileKeys();
+  ((snowPiles && snowPiles.snowpiles) || []).forEach(p => {
+    if (p.lat == null || p.lon == null || done.has(pileKey(p.lat, p.lon))) return;
+    const d = distanceM(lat, lon, p.lat, p.lon);
+    if (d <= R) nearbyItems.push({
+      kind: 'pile', lat: p.lat, lon: p.lon,
+      name: p.name || 'Завал снега', dist: d, color: '#7de1ff', note: 'нужна уборка'
+    });
+  });
+  nearbyItems.sort((a, b) => a.dist - b.dist);
+  nearbyItems = nearbyItems.slice(0, 6);
+
+  const panel = document.getElementById('nearby');
+  if (!panel) return;
+  const head = `<div class="nearby-head"><b>Рядом с вами</b><span style="color:var(--muted);font-size:11px">300 м</span>
+    <button class="close" type="button" onclick="hideNearby()" aria-label="Закрыть">×</button></div>
+    <div class="nearby-sub">${approx
+      ? 'Точная геолокация недоступна — показан район центра карты.'
+      : `Ваше положение${acc ? ' · точность ±' + Math.round(acc) + ' м' : ''}.`}</div>`;
+  const list = nearbyItems.length
+    ? '<div class="nearby-list">' + nearbyItems.map((it, i) =>
+        `<button class="nearby-item" type="button" onclick="nearbyGo(${i})">
+          <span class="dot" style="background:${it.color}"></span>
+          <span class="nm">${esc(it.name)}</span>
+          <span class="ds">${Math.round(it.dist)} м · ${esc(it.note)}</span>
+        </button>`).join('') + '</div>'
+    : '<div class="nearby-empty">✓ В радиусе 300 м опасных участков не найдено.</div>';
+  panel.innerHTML = head + list;
+  panel.classList.add('show');
+}
+function nearbyGo(i){
+  const it = nearbyItems[i];
+  if (!it) return;
+  if (it.kind === 'zone') { focusZone(it.id); return; }
+  map.setView([it.lat, it.lon], 17, {animate: true});
+  if (snowGroup) snowGroup.eachLayer(l => {
+    const ll = l.getLatLng && l.getLatLng();
+    if (ll && Math.abs(ll.lat - it.lat) < 1e-6 && Math.abs(ll.lng - it.lon) < 1e-6) l.openPopup();
+  });
+}
+function hideNearby(){
+  const panel = document.getElementById('nearby');
+  if (panel) { panel.classList.remove('show'); panel.innerHTML = ''; }
+  nearbyItems = [];
 }
 
 function toast(msg){
